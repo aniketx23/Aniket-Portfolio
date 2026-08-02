@@ -1,0 +1,209 @@
+'use client';
+
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Mail, ArrowRight } from 'lucide-react';
+import { FaGithub, FaLinkedin } from 'react-icons/fa6';
+import SpaceBackdrop from '@/components/ui/SpaceBackdrop';
+import HeroAmbient, { type Brand } from '@/components/ui/HeroAmbient';
+import { IDENTITY, SOCIALS, COPY_BANK } from '@/data/content';
+import { EASE_OUT_EXPO } from '@/lib/motion';
+
+const ROLE = ['Full-Stack', 'Software', 'Engineer'];
+
+const floatingSocials = [
+  {
+    icon: FaGithub,
+    href: SOCIALS.github,
+    label: 'GitHub',
+    color: '#b7a6ff',
+    pos: 'right-[-3.5rem] top-[-2.5rem] lg:right-[-5.5rem]',
+    delay: 0.9,
+  },
+  {
+    icon: FaLinkedin,
+    href: SOCIALS.linkedin,
+    label: 'LinkedIn',
+    color: '#48a6ff',
+    pos: 'left-[-4rem] top-[34%] lg:left-[-6rem]',
+    delay: 1.05,
+  },
+  {
+    icon: Mail,
+    href: `mailto:${SOCIALS.email}`,
+    label: 'Email',
+    color: '#f0bd68',
+    pos: 'right-[-3rem] bottom-[1.5rem] lg:right-[-5rem]',
+    delay: 1.2,
+  },
+];
+
+export default function Hero() {
+  const [active, setActive] = useState<Brand | null>(null);
+  const fade = {
+    hidden: { opacity: 0, y: 18 },
+    visible: (d = 0) => ({
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.9, ease: EASE_OUT_EXPO, delay: d },
+    }),
+  };
+
+  return (
+    <section
+      id="home"
+      className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 pt-28 pb-20"
+    >
+      <SpaceBackdrop />
+      <HeroAmbient active={active} />
+
+      {/* Top-left — name + what I build (aligned to the role, right-justified) */}
+      <motion.div
+        variants={fade}
+        initial="hidden"
+        animate="visible"
+        custom={0.5}
+        className="absolute left-[clamp(1rem,5vw,5.5rem)] top-[21%] hidden max-w-[16rem] text-right md:block"
+      >
+        <p className="mono text-[0.72rem] uppercase leading-[1.9] tracking-[0.18em] text-faint">
+          {IDENTITY.name} ·<br />
+          Building operating<br />
+          systems for real<br />
+          businesses.
+        </p>
+      </motion.div>
+
+      {/* Bottom-right — same structure, the specifics */}
+      <motion.div
+        variants={fade}
+        initial="hidden"
+        animate="visible"
+        custom={0.65}
+        className="absolute right-[clamp(1rem,5vw,5.5rem)] bottom-[19%] hidden max-w-[17rem] md:block"
+      >
+        <p className="mono text-[0.72rem] uppercase leading-[1.9] tracking-[0.18em] text-faint">
+          AI-assisted procurement,<br />
+          expense &amp; workflow<br />
+          platforms — live in<br />
+          production.
+        </p>
+      </motion.div>
+
+      {/* Right edge — vertical availability */}
+      <div className="absolute right-3 top-1/2 hidden -translate-y-1/2 [writing-mode:vertical-rl] lg:block">
+        <span className="mono text-[0.66rem] uppercase tracking-[0.32em] text-faint">
+          Available for projects
+        </span>
+      </div>
+
+      {/* Center — the loud role, with floating clickable socials around it */}
+      <div className="relative z-10">
+        {floatingSocials.map((s) => {
+          const brand: Brand = { key: s.label, color: s.color, Icon: s.icon };
+          return (
+            <motion.a
+              key={s.label}
+              href={s.href}
+              target={s.href.startsWith('http') ? '_blank' : undefined}
+              rel="noreferrer"
+              aria-label={s.label}
+              data-cursor={s.label}
+              variants={fade}
+              initial="hidden"
+              animate="visible"
+              custom={s.delay}
+              whileHover={{ scale: 1.18 }}
+              onHoverStart={() => setActive(brand)}
+              onHoverEnd={() => setActive(null)}
+              onFocus={() => setActive(brand)}
+              onBlur={() => setActive(null)}
+              className={`absolute z-20 hidden md:block ${s.pos}`}
+            >
+              <motion.span
+                className="block"
+                animate={{
+                  y: [0, -8, 0],
+                  color: active ? active.color : 'var(--faint)',
+                  filter: active
+                    ? `drop-shadow(0 0 18px color-mix(in oklab, ${active.color} 85%, transparent))`
+                    : 'drop-shadow(0 0 0 rgba(0,0,0,0))',
+                }}
+                transition={{
+                  y: { duration: 4, repeat: Infinity, ease: 'easeInOut', delay: s.delay },
+                  color: { duration: 0.45, ease: EASE_OUT_EXPO },
+                  filter: { duration: 0.45, ease: EASE_OUT_EXPO },
+                }}
+              >
+                <s.icon size={44} />
+              </motion.span>
+            </motion.a>
+          );
+        })}
+
+        <h1 className="text-center">
+          {ROLE.map((line, i) => (
+            <motion.span
+              key={line}
+              variants={fade}
+              initial="hidden"
+              animate="visible"
+              custom={0.15 + i * 0.12}
+              className="display block uppercase leading-[0.92] tracking-[-0.01em] text-paper"
+              style={{
+                fontSize: 'clamp(2.6rem, 11vw, 8.5rem)',
+                fontWeight: 600,
+                textShadow:
+                  '0 0 45px color-mix(in oklab, var(--accent) 30%, transparent), 0 0 90px color-mix(in oklab, var(--paper) 12%, transparent)',
+              }}
+            >
+              {line}
+            </motion.span>
+          ))}
+        </h1>
+      </div>
+
+      {/* Center CTA */}
+      <motion.div
+        variants={fade}
+        initial="hidden"
+        animate="visible"
+        custom={0.75}
+        className="relative z-20 mt-11"
+      >
+        <a
+          href="#contact"
+          data-cursor="Let's talk"
+          className="btn group relative overflow-hidden border border-[color-mix(in_oklab,var(--accent)_55%,var(--line))] px-7 py-3.5 text-paper"
+          style={{ boxShadow: '0 0 40px -12px color-mix(in oklab, var(--accent) 60%, transparent)' }}
+        >
+          <span className="relative z-10 flex items-center gap-2">
+            {COPY_BANK?.buttons?.primary ?? 'Start a project'}
+            <ArrowRight size={17} className="transition-transform duration-300 group-hover:translate-x-1" />
+          </span>
+        </a>
+      </motion.div>
+
+      {/* Mobile socials row */}
+      <motion.div
+        variants={fade}
+        initial="hidden"
+        animate="visible"
+        custom={0.9}
+        className="relative z-20 mt-8 flex items-center gap-3 md:hidden"
+      >
+        {floatingSocials.map((s) => (
+          <a
+            key={s.label}
+            href={s.href}
+            target={s.href.startsWith('http') ? '_blank' : undefined}
+            rel="noreferrer"
+            aria-label={s.label}
+            className="grid h-11 w-11 place-items-center rounded-full border border-line text-dim transition-colors hover:text-accent"
+          >
+            <s.icon size={20} />
+          </a>
+        ))}
+      </motion.div>
+    </section>
+  );
+}
