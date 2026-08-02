@@ -3,6 +3,9 @@ import { headers } from 'next/headers';
 import { IDENTITY } from '@/data/content';
 
 export const runtime = 'nodejs';
+// An SMTP handshake plus send runs several seconds; the platform default of
+// 10s can kill it mid-flight and turn a real error into an opaque timeout.
+export const maxDuration = 30;
 
 /**
  * Lead capture.
@@ -103,21 +106,40 @@ function parseBody(raw: unknown): Parsed {
  * ------------------------------------------------------------------ */
 
 async function deliverEmail(lead: Lead): Promise<Attempt> {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
-  if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASS) return null;
+  // Env values arrive from dashboards and .env files that happily keep
+  // trailing newlines and stray spaces, so normalise before trusting them.
+  const host = process.env.SMTP_HOST?.trim();
+  const portRaw = process.env.SMTP_PORT?.trim();
+  const user = process.env.SMTP_USER?.trim();
+  // Google shows app passwords in four space-separated groups. Pasting that
+  // form verbatim is the single most common cause of 535 auth failures, and
+  // no SMTP password legitimately contains whitespace — so strip it.
+  const pass = process.env.SMTP_PASS?.replace(/\s+/g, '');
+
+  if (!host || !portRaw || !user || !pass) return null;
+
+  const port = Number(portRaw);
+  if (!Number.isFinite(port)) {
+    console.error(`[contact] SMTP_PORT is not a number: ${JSON.stringify(portRaw)}`);
+    return false;
+  }
 
   try {
-    const port = Number(SMTP_PORT);
     const transport = createTransport({
-      host: SMTP_HOST,
+      host,
       port,
       secure: port === 465,
-      auth: { user: SMTP_USER, pass: SMTP_PASS },
+      auth: { user, pass },
+      // Fail fast rather than being killed mid-handshake by the platform's
+      // function timeout, which would surface as an opaque 504.
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 15_000,
     });
 
     await transport.sendMail({
-      from: `"Portfolio Contact" <${SMTP_USER}>`,
-      to: process.env.ADMIN_EMAIL || IDENTITY.email,
+      from: `"Portfolio Contact" <${user}>`,
+      to: process.env.ADMIN_EMAIL?.trim() || IDENTITY.email,
       // Hitting reply in your mail client answers the lead directly.
       replyTo: `"${lead.name}" <${lead.email}>`,
       subject: `New enquiry from ${lead.name}`,
@@ -130,7 +152,18 @@ async function deliverEmail(lead: Lead): Promise<Attempt> {
 
     return true;
   } catch (err) {
-    console.error('[contact] email delivery failed:', err instanceof Error ? err.message : err);
+    // Log the SMTP code, not just the message: EAUTH means bad credentials,
+    // ETIMEDOUT/ECONNECTION means the host blocks outbound SMTP.
+    const e = err as { code?: string; responseCode?: number; message?: string };
+    console.error('[contact] email delivery failed', {
+      code: e?.code ?? 'UNKNOWN',
+      responseCode: e?.responseCode,
+      message: e?.message ?? String(err),
+      host,
+      port,
+      userLength: user.length,
+      passLength: pass.length,
+    });
     return false;
   }
 }
