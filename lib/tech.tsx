@@ -35,7 +35,7 @@ import {
   Cpu,
 } from 'lucide-react';
 
-export type TechIcon = {
+type TechIcon = {
   Icon: ComponentType<{ size?: number; className?: string }>;
   /** Official-ish brand colour, tuned for legibility on a near-black surface. */
   color: string;
