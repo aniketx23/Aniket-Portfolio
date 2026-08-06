@@ -72,7 +72,7 @@ export default function Navigation() {
   }, [menuOpen]);
 
   const pill = (isActive: boolean) =>
-    `flex items-center gap-2 rounded-full px-4 py-2 text-[0.92rem] transition-colors duration-300 ${
+    `flex items-center gap-1.5 rounded-full px-2.5 py-2 text-[0.84rem] transition-colors duration-300 lg:gap-2 lg:px-4 lg:text-[0.92rem] ${
       isActive
         ? 'bg-surface-2 text-paper ring-1 ring-line'
         : 'text-dim hover:text-paper hover:bg-[color-mix(in_oklab,var(--paper)_6%,transparent)]'
@@ -85,9 +85,9 @@ export default function Navigation() {
       transition={{ duration: 0.7, ease: EASE }}
       className="fixed inset-x-0 top-0 z-[80]"
     >
-      <div className="container flex items-center justify-between py-4">
+      <div className="container flex items-center justify-between gap-4 py-4">
         {/* Brand */}
-        <a href="#home" className="group flex items-center gap-2" aria-label={IDENTITY.name}>
+        <a href="#home" className="group flex shrink-0 items-center gap-2" aria-label={IDENTITY.name}>
           <LogoMark size={30} className="transition-transform duration-500 group-hover:rotate-[-6deg]" />
           <span className="flex items-baseline gap-px">
             <span className="display text-[1.35rem] leading-none text-paper">Aniket</span>
@@ -95,9 +95,10 @@ export default function Navigation() {
           </span>
         </a>
 
-        {/* Desktop pill nav (centered) */}
-        <nav className="absolute left-1/2 hidden -translate-x-1/2 md:block">
-          <ul className="flex items-center gap-1 rounded-full border border-line bg-[color-mix(in_oklab,var(--surface)_75%,transparent)] p-1.5 backdrop-blur-md">
+        {/* Desktop pill nav. Truly centred only from lg up; between md and lg it
+            sits in the flex flow so it can never paint over the wordmark. */}
+        <nav className="hidden md:block lg:absolute lg:left-1/2 lg:-translate-x-1/2">
+          <ul className="flex items-center gap-0.5 rounded-full border border-line bg-[color-mix(in_oklab,var(--surface)_75%,transparent)] p-1 backdrop-blur-md lg:gap-1 lg:p-1.5">
             {NAV.map((item) =>
               item.children ? (
                 <li

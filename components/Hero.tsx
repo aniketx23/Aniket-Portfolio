@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Mail, ArrowRight } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa6';
 import SpaceBackdrop from '@/components/ui/SpaceBackdrop';
@@ -53,12 +53,42 @@ const floatingSocials = [
 
 export default function Hero() {
   const [active, setActive] = useState<Brand | null>(null);
+
+  // The reveal used to run behind the preloader and be over before the curtain
+  // lifted, so nobody ever saw it. Hold at "hidden" until the intro says it is done.
+  const [revealed, setRevealed] = useState(false);
+  const prefersReduced = useReducedMotion();
+
+  useEffect(() => {
+    const onDone = () => setRevealed(true);
+    window.addEventListener('preloader:done', onDone);
+    // The intro may have finished (or been skipped) before this mounted.
+    const tCatchUp = setTimeout(() => {
+      if (window.__preloaderDone) setRevealed(true);
+    }, 0);
+    // Safety net: an unanimated headline is fine, an invisible one is not. It has
+    // to sit past the curtain's worst-case clear time (~2.1s sequence + 0.3s fade
+    // + hydration) or it would pre-empt the signal and reveal under the curtain.
+    const tSafety = setTimeout(() => setRevealed(true), 3200);
+    return () => {
+      window.removeEventListener('preloader:done', onDone);
+      clearTimeout(tCatchUp);
+      clearTimeout(tSafety);
+    };
+  }, []);
+
+  // Reduced motion skips the wait and the movement entirely.
+  const shown = revealed || !!prefersReduced;
+  const state = shown ? 'visible' : 'hidden';
+
   const fade = {
     hidden: { opacity: 0, y: 18 },
     visible: (d = 0) => ({
       opacity: 1,
       y: 0,
-      transition: { duration: 0.9, ease: EASE_OUT_EXPO, delay: d },
+      transition: prefersReduced
+        ? { duration: 0 }
+        : { duration: 0.9, ease: EASE_OUT_EXPO, delay: d },
     }),
   };
 
@@ -75,7 +105,7 @@ export default function Hero() {
       <motion.div
         variants={fade}
         initial="hidden"
-        animate="visible"
+        animate={state}
         custom={0.5}
         className="absolute left-[clamp(1rem,5vw,5.5rem)] top-[21%] hidden max-w-[16rem] text-right md:block"
       >
@@ -89,7 +119,7 @@ export default function Hero() {
       <motion.div
         variants={fade}
         initial="hidden"
-        animate="visible"
+        animate={state}
         custom={0.65}
         className="absolute right-[clamp(1rem,5vw,5.5rem)] bottom-[19%] hidden max-w-[17rem] md:block"
       >
@@ -122,7 +152,7 @@ export default function Hero() {
               data-cursor={s.label}
               variants={fade}
               initial="hidden"
-              animate="visible"
+              animate={state}
               custom={s.delay}
               whileHover={{ scale: 1.18 }}
               onHoverStart={() => setActive(brand)}
@@ -156,7 +186,7 @@ export default function Hero() {
         <motion.p
           variants={fade}
           initial="hidden"
-          animate="visible"
+          animate={state}
           custom={0.06}
           className="mono mb-5 text-center text-[clamp(0.62rem,1.5vw,0.78rem)] uppercase leading-none tracking-[0.3em] text-accent/85"
         >
@@ -169,7 +199,7 @@ export default function Hero() {
               key={line}
               variants={fade}
               initial="hidden"
-              animate="visible"
+              animate={state}
               custom={0.15 + i * 0.12}
               className={`display block leading-[1.06] tracking-[-0.005em] ${
                 i === GOLD_LINE ? 'text-accent' : 'text-paper'
@@ -195,7 +225,7 @@ export default function Hero() {
       <motion.p
         variants={fade}
         initial="hidden"
-        animate="visible"
+        animate={state}
         custom={0.7}
         className="relative z-10 mt-7 max-w-[34rem] text-center text-[0.98rem] leading-relaxed text-dim"
       >
@@ -206,7 +236,7 @@ export default function Hero() {
       <motion.div
         variants={fade}
         initial="hidden"
-        animate="visible"
+        animate={state}
         custom={0.75}
         className="relative z-20 mt-9"
       >
@@ -227,7 +257,7 @@ export default function Hero() {
       <motion.div
         variants={fade}
         initial="hidden"
-        animate="visible"
+        animate={state}
         custom={0.9}
         className="relative z-20 mt-8 flex items-center gap-3 md:hidden"
       >

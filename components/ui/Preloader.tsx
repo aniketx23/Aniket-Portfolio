@@ -16,6 +16,26 @@ const EASE_IN_OUT = [0.76, 0, 0.24, 1] as const; // smooth swell for the expansi
 const BANNER = 'FULL-STACK DEVELOPER · SYSTEMS BUILDER · AI & AUTOMATION · ';
 
 type Phase = 'load' | 'welcome' | 'expand';
+type Mode = 'pending' | 'play' | 'skip';
+
+const SEEN_KEY = 'preloader:seen';
+
+declare global {
+  interface Window {
+    /** Set once the intro finishes or is skipped, so anything that mounts late can catch up. */
+    __preloaderDone?: boolean;
+  }
+}
+
+/**
+ * Announces that the curtain is really gone, so the page may start animating.
+ * Called from the exit-complete handler and from the skip path — deliberately
+ * NOT when `show` flips, because the exit fade is still covering the hero then.
+ */
+function announceDone() {
+  window.__preloaderDone = true;
+  window.dispatchEvent(new CustomEvent('preloader:done'));
+}
 
 /**
  * Refresh-time intro. Plays on every full load / refresh / cold link entry:
@@ -31,25 +51,62 @@ export default function Preloader() {
   const [show, setShow] = useState(true);
   const [phase, setPhase] = useState<Phase>('load');
   const [reduced, setReduced] = useState(false);
+  const [mode, setMode] = useState<Mode>('pending');
 
   const count = useMotionValue(0);
   const rounded = useTransform(count, (v) => String(Math.round(v)).padStart(3, '0'));
   const fillWidth = useTransform(count, (v) => `${v}%`);
 
+  // Decide whether to play at all. Deferred by a tick so no state is set
+  // synchronously in an effect body, and so the very first paint is still the
+  // curtain rather than a flash of the site.
   useEffect(() => {
+    const t = setTimeout(() => {
+      let seen = false;
+      try {
+        seen = sessionStorage.getItem(SEEN_KEY) === '1';
+      } catch {
+        /* privacy mode: treat as unseen and just play it */
+      }
+      if (seen) {
+        announceDone();
+        setMode('skip');
+      } else {
+        setMode('play');
+      }
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    if (mode !== 'play') return;
+
     const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setReduced(isReduced);
 
     document.body.style.overflow = 'hidden';
     window.scrollTo(0, 0);
 
-    const loadMs = isReduced ? 500 : 5000;
-    const welcomeMs = isReduced ? 250 : 1100;
-    const expandMs = isReduced ? 350 : 1300;
+    const loadMs = isReduced ? 300 : 1200;
+    const welcomeMs = isReduced ? 150 : 400;
+    const expandMs = isReduced ? 250 : 420;
+    // Breathing room between phases: enough for the count to land on 100 before
+    // the welcome beat takes over.
+    const gap = isReduced ? 40 : 60;
+    const tail = isReduced ? 20 : 30;
     const controls = animate(count, 100, { duration: loadMs / 1000, ease: 'linear' });
-    const tWelcome = setTimeout(() => setPhase('welcome'), loadMs + 160);
-    const tExpand = setTimeout(() => setPhase('expand'), loadMs + 160 + welcomeMs);
-    const tDone = setTimeout(() => setShow(false), loadMs + 160 + welcomeMs + expandMs + 120);
+    const tWelcome = setTimeout(() => setPhase('welcome'), loadMs + gap);
+    const tExpand = setTimeout(() => setPhase('expand'), loadMs + gap + welcomeMs);
+    const tDone = setTimeout(() => {
+      setShow(false);
+      // Record it now, not on exit-complete: if the tab is closed mid-fade the
+      // intro should still count as seen.
+      try {
+        sessionStorage.setItem(SEEN_KEY, '1');
+      } catch {
+        /* private mode: it simply plays again next load */
+      }
+    }, loadMs + gap + welcomeMs + expandMs + tail);
 
     return () => {
       controls.stop();
@@ -58,24 +115,30 @@ export default function Preloader() {
       clearTimeout(tDone);
       document.body.style.overflow = '';
     };
-  }, [count]);
+  }, [count, mode]);
 
   const onExitComplete = () => {
     document.body.style.overflow = '';
+    // Only now is the hero actually uncovered.
+    announceDone();
   };
 
   const name = IDENTITY.name.split(' ')[0];
   const bars = [22, 40, 15, 32]; // equalizer bar heights
-  const expandMs = reduced ? 350 : 1300;
+  const expandMs = reduced ? 250 : 420;
+
+  // Seen already this tab: render nothing at all, so there is no exit fade to sit through.
+  if (mode === 'skip') return null;
 
   return (
     <AnimatePresence onExitComplete={onExitComplete}>
       {show && (
         <motion.div
           key="preloader"
+          data-preloader
           className="fixed inset-0 z-[300] overflow-hidden bg-paper text-bg"
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.6, ease: EASE }}
+          transition={{ duration: 0.3, ease: EASE }}
         >
           {/* Top-left: monogram + wordmark (ink on paper) */}
           <div className="absolute left-[clamp(1.25rem,4vw,2.75rem)] top-7 z-10 flex items-center gap-2">

@@ -92,6 +92,15 @@ export default function RootLayout({
           data-* attributes on <body> before hydration, which would otherwise
           throw a false-positive hydration mismatch. */}
       <body className="antialiased" suppressHydrationWarning>
+        {/* Runs before the curtain is painted. The Preloader markup is server
+            rendered, so without this a returning visitor sees it flash until
+            hydration removes it. CSS keyed off this attribute hides it outright. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(sessionStorage.getItem('preloader:seen')==='1'){document.documentElement.dataset.preloaded='1'}}catch(e){}",
+          }}
+        />
         {/* Keyboard users land here first; visible only when focused. */}
         <a
           href="#main"
