@@ -19,6 +19,9 @@ const HEADLINE = (() => {
   return [w.slice(0, 2).join(' '), w.slice(2, 4).join(' '), w.slice(4).join(' ')];
 })();
 
+/** The line that gets the gold + glow — "operating systems", the thing I actually build. */
+const GOLD_LINE = 1;
+
 // The headline block is wider and shorter than the old poster-word stack, so the
 // floating icons sit further out to stay clear of the text and its glow.
 const floatingSocials = [
@@ -67,7 +70,8 @@ export default function Hero() {
       <SpaceBackdrop />
       <HeroAmbient active={active} />
 
-      {/* Top-left — name + the role term, demoted out of the h1 but kept for scanning */}
+      {/* Top-left — name + where. The role now sits above the headline, so this
+          no longer repeats it. */}
       <motion.div
         variants={fade}
         initial="hidden"
@@ -77,8 +81,7 @@ export default function Hero() {
       >
         <p className="mono text-[0.72rem] uppercase leading-[1.9] tracking-[0.18em] text-faint">
           {IDENTITY.name} ·<br />
-          Full-Stack Software<br />
-          Engineer
+          {IDENTITY.location}
         </p>
       </motion.div>
 
@@ -149,6 +152,17 @@ export default function Hero() {
           );
         })}
 
+        {/* The role, short and quiet, leading into the headline */}
+        <motion.p
+          variants={fade}
+          initial="hidden"
+          animate="visible"
+          custom={0.06}
+          className="mono mb-5 text-center text-[clamp(0.62rem,1.5vw,0.78rem)] uppercase leading-none tracking-[0.3em] text-accent/85"
+        >
+          {POSITIONING.hero.role}
+        </motion.p>
+
         <h1 className="text-center">
           {HEADLINE.map((line, i) => (
             <motion.span
@@ -157,12 +171,18 @@ export default function Hero() {
               initial="hidden"
               animate="visible"
               custom={0.15 + i * 0.12}
-              className="display block leading-[1.06] tracking-[-0.005em] text-paper"
+              className={`display block leading-[1.06] tracking-[-0.005em] ${
+                i === GOLD_LINE ? 'text-accent' : 'text-paper'
+              }`}
               style={{
                 fontSize: 'clamp(1.75rem, 5.5vw, 4.25rem)',
                 fontWeight: 600,
+                // The product noun carries the glow; the rest stays calm so the
+                // highlight actually reads as emphasis.
                 textShadow:
-                  '0 0 45px color-mix(in oklab, var(--accent) 30%, transparent), 0 0 90px color-mix(in oklab, var(--paper) 12%, transparent)',
+                  i === GOLD_LINE
+                    ? '0 0 26px color-mix(in oklab, var(--accent) 58%, transparent), 0 0 64px color-mix(in oklab, var(--accent) 34%, transparent)'
+                    : '0 0 45px color-mix(in oklab, var(--accent) 22%, transparent), 0 0 90px color-mix(in oklab, var(--paper) 12%, transparent)',
               }}
             >
               {line}
