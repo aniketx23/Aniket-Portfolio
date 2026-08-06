@@ -65,7 +65,7 @@ const DISCIPLINES: Discipline[] = [
     years: '1+',
     desc: 'LLMs and automation wired into real workflows — invoice extraction, expense verification, WhatsApp-to-task pipelines — with measurable accuracy and full audit trails.',
     stack: [
-      { name: 'OpenAI / LLMs', level: 88 },
+      { name: 'LLMs', level: 88 },
       { name: 'n8n', level: 90 },
       { name: 'WhatsApp API', level: 85 },
       { name: 'Python', level: 80 },

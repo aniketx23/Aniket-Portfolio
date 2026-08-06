@@ -38,7 +38,7 @@ const mono = IBM_Plex_Mono({
 const TITLE = `${IDENTITY.name} | Full-Stack Engineer & Systems Builder`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://aniketawasthi.com'),
+  metadataBase: new URL('https://aniket-portfolio-murex.vercel.app'),
   title: TITLE,
   description: POSITIONING.oneLiner,
   keywords: [
@@ -56,15 +56,24 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: 'https://aniketawasthi.com',
+    url: 'https://aniket-portfolio-murex.vercel.app',
     title: TITLE,
     description: POSITIONING.oneLiner,
     siteName: IDENTITY.name,
+    images: [
+      {
+        url: '/og.png',
+        width: 1200,
+        height: 630,
+        alt: 'Aniket Awasthi — I build operating systems for real businesses',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: TITLE,
     description: POSITIONING.oneLiner,
+    images: ['/og.png'],
   },
   robots: { index: true, follow: true },
 };

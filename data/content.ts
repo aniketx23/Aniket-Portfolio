@@ -20,7 +20,7 @@ export const POSITIONING = {
 };
 
 export const CANONICAL_NUMBERS = [
-  { label: "Procurement committed", value: 30604442, display: "₹3+ crore", asOf: "Jul 2026" },
+  { label: "Procurement committed", value: 30000000, display: "₹3+ crore", asOf: "Jul 2026" },
   { label: "Payments processed", value: 14500000, display: "₹1.45 crore+", asOf: "Jul 2026" },
   { label: "Project sites", value: 85, display: "85+", asOf: "Jun 2026" },
   { label: "Daily users", value: 70, display: "70+", asOf: "Jul 2026" },
@@ -132,7 +132,7 @@ export const SECONDARY_WORK = [
   {
     title: "AI Invoice Extraction",
     description: "Production LLM pipeline: 93%+ accuracy across 850+ invoices with automated ERP entry.",
-    tech: "OpenAI API · Node.js · Integration",
+    tech: "LLM API · Node.js · Integration",
   },
   {
     title: "Automation Suite",
@@ -225,7 +225,7 @@ export const SKILLS: SkillGroup[] = [
   {
     group: "AI & Automation",
     items: [
-      { name: "OpenAI / LLMs", level: 88 },
+      { name: "LLMs", level: 88 },
       { name: "n8n", level: 90 },
       { name: "WhatsApp API", level: 85 },
       { name: "RAG / Prompting", level: 80 },
@@ -245,7 +245,7 @@ export const SKILLS: SkillGroup[] = [
 /** Tech marquee — `icon` maps to a react-icons/si key in the component. */
 export const TECH_STACK = [
   "React", "Next.js", "TypeScript", "JavaScript", "Node.js", "Express",
-  "PostgreSQL", "Prisma", "Tailwind CSS", "Framer Motion", "OpenAI", "n8n",
+  "PostgreSQL", "Prisma", "Tailwind CSS", "Framer Motion", "LLMs", "n8n",
   "Docker", "Vercel", "Supabase", "Redis", "Git", "Python",
 ];
 
@@ -268,7 +268,7 @@ export const PROJECTS: Project[] = [
     category: "Systems",
     blurb:
       "Moved a mid-sized design & build firm's procurement from WhatsApp chaos to a founder-controlled, AI-assisted system \u2014 built and shipped solo.",
-    tags: ["Next.js", "PostgreSQL", "OpenAI", "WhatsApp API"],
+    tags: ["Next.js", "PostgreSQL", "LLM", "WhatsApp API"],
     metric: "\u20B93+ crore committed",
   },
   {
@@ -277,7 +277,7 @@ export const PROJECTS: Project[] = [
     category: "Systems",
     blurb:
       "AI-verified expense and cash-advance platform across 85+ project sites, with up to 11 approval stages signed off from WhatsApp.",
-    tags: ["Next.js", "Node.js", "OpenAI", "PostgreSQL"],
+    tags: ["Next.js", "Node.js", "LLM", "PostgreSQL"],
     metric: "2,000+ expenses verified",
   },
   {
@@ -313,7 +313,7 @@ export const PROJECTS: Project[] = [
     category: "AI",
     blurb:
       "Production LLM pipeline extracting structured data from invoices at 93%+ accuracy across 850+ documents, with automated ERP entry.",
-    tags: ["OpenAI API", "Node.js", "Integration"],
+    tags: ["LLM API", "Node.js", "Integration"],
     metric: "93%+ accuracy",
   },
   {
@@ -378,13 +378,13 @@ export type Highlight = {
 export const HIGHLIGHTS: Highlight[] = [
   {
     title: "\u20B93+ crore procurement system",
-    org: "Hagerstone International",
+    org: "A Delhi-NCR design & build firm",
     year: "2026",
     note: "Designed, built and operated a full procurement OS solo \u2014 live in production, founder-controlled.",
   },
   {
     title: "AI expense automation, 85+ sites",
-    org: "Hagerstone International",
+    org: "A Delhi-NCR design & build firm",
     year: "2026",
     note: "AI-verified expense & cash-advance platform enforcing advance-before-expense across every project site.",
   },

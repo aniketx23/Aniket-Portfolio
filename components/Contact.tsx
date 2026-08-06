@@ -7,6 +7,18 @@ import { FINAL_CTA, IDENTITY, COPY_BANK } from '@/data/content';
 
 const githubHandle = IDENTITY.github.replace(/\/+$/, '').split('/').pop() ?? 'GitHub';
 
+/**
+ * Click-to-chat, built only when a number is actually configured.
+ * `IDENTITY.whatsapp` is a country code + digits with no "+" (e.g. 91XXXXXXXXXX).
+ * While it is empty this stays null and the mailto CTA beside it remains the
+ * fallback — we never ship a link to a broken wa.me.
+ */
+const WHATSAPP_HREF = IDENTITY.whatsapp
+  ? `https://wa.me/${IDENTITY.whatsapp}?text=${encodeURIComponent(
+      'Hi Aniket, I saw your portfolio and would like to talk about a project.',
+    )}`
+  : null;
+
 type Fact = { k: string; v: string; href?: string; external?: boolean; wrap?: boolean };
 
 // Contact facts, set as an account-book ledger. No gold here — the single
@@ -154,6 +166,18 @@ export default function Contact() {
                   {sending ? 'Sending…' : COPY_BANK.buttons.primary}
                   {!sending && <ArrowUpRight size={16} strokeWidth={2.2} />}
                 </button>
+                {WHATSAPP_HREF && (
+                  <a
+                    href={WHATSAPP_HREF}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-ghost"
+                    data-cursor="Chat"
+                  >
+                    {COPY_BANK.buttons.whatsapp}
+                    <ArrowUpRight size={16} strokeWidth={2.2} />
+                  </a>
+                )}
                 <a
                   href={`mailto:${IDENTITY.email}`}
                   className="link-underline mono text-[0.82rem]"

@@ -44,3 +44,6 @@ next-env.d.ts
 # local agent tooling, not part of the site
 .claude/
 HANDOFF.md
+# Internal brief: names the employer and its internal money systems. The repo is
+# public, so this must never be committed (same reason HANDOFF.md is ignored).
+MASTER_PORTFOLIO_AND_SITE_BRIEF.md
