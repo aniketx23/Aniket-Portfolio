@@ -17,22 +17,27 @@ export default function SmoothScroll() {
     const prefersReduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
-    if (prefersReduced) return;
 
-    const lenis = new Lenis({
-      // lerp tracks the wheel each frame (snappy) instead of a long duration
-      // settle, which read as "stuck". Lower = more inertia, higher = tighter.
-      lerp: 0.12,
-      smoothWheel: true,
-      touchMultiplier: 1.5,
-    });
+    // Lenis is skipped under reduced motion, but the anchor fix below is not:
+    // native anchor jumps hit the same sticky problem.
+    const lenis = prefersReduced
+      ? null
+      : new Lenis({
+          // lerp tracks the wheel each frame (snappy) instead of a long duration
+          // settle, which read as "stuck". Lower = more inertia, higher = tighter.
+          lerp: 0.12,
+          smoothWheel: true,
+          touchMultiplier: 1.5,
+        });
 
     let frame = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
+    if (lenis) {
+      const raf = (time: number) => {
+        lenis.raf(time);
+        frame = requestAnimationFrame(raf);
+      };
       frame = requestAnimationFrame(raf);
-    };
-    frame = requestAnimationFrame(raf);
+    }
 
     const onAnchorClick = (event: MouseEvent) => {
       const anchor = (event.target as HTMLElement).closest?.(
@@ -43,20 +48,39 @@ export default function SmoothScroll() {
       const id = anchor.getAttribute('href');
       if (!id || id === '#') return;
 
-      const target = document.querySelector(id);
+      const target = document.querySelector(id) as HTMLElement | null;
       if (!target) return;
 
       event.preventDefault();
+
+      // The page is built from sticky stacked panels, and a pinned sticky element
+      // reports its *pinned* position — both via getBoundingClientRect and via
+      // offsetTop. Resolving `#home` from halfway down the page therefore lands on
+      // "where you already are" instead of the top. Sticky boxes still occupy
+      // their static slot in layout, so switching them to static for one
+      // measurement exposes the real document position without moving anything.
+      const pinned: HTMLElement[] = [];
+      for (let el: HTMLElement | null = target; el; el = el.parentElement) {
+        if (getComputedStyle(el).position === 'sticky') pinned.push(el);
+      }
+      for (const el of pinned) el.style.position = 'static';
+      const documentY = window.scrollY + target.getBoundingClientRect().top;
+      for (const el of pinned) el.style.position = '';
+
       // Offset clears the fixed navigation bar.
-      lenis.scrollTo(target as HTMLElement, { offset: -80, duration: 0.9 });
+      const y = Math.max(0, documentY - 80);
+      if (lenis) lenis.scrollTo(y, { duration: 0.9 });
+      else window.scrollTo({ top: y });
     };
 
     document.addEventListener('click', onAnchorClick);
 
     return () => {
       document.removeEventListener('click', onAnchorClick);
-      cancelAnimationFrame(frame);
-      lenis.destroy();
+      if (lenis) {
+        cancelAnimationFrame(frame);
+        lenis.destroy();
+      }
     };
   }, []);
 

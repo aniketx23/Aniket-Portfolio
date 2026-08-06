@@ -71,6 +71,16 @@ export default function Navigation() {
     };
   }, [menuOpen]);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setAboutOpen(false);
+      setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const pill = (isActive: boolean) =>
     `flex items-center gap-1.5 rounded-full px-2.5 py-2 text-[0.84rem] transition-colors duration-300 lg:gap-2 lg:px-4 lg:text-[0.92rem] ${
       isActive
@@ -107,18 +117,26 @@ export default function Navigation() {
                   onMouseEnter={() => setAboutOpen(true)}
                   onMouseLeave={() => setAboutOpen(false)}
                 >
-                  <a
-                    href={item.href}
-                    className={pill(active === item.key)}
-                    aria-expanded={aboutOpen}
-                  >
-                    <item.icon size={16} strokeWidth={1.9} />
-                    {item.label}
-                    <ChevronDown
-                      size={14}
-                      className={`transition-transform duration-300 ${aboutOpen ? 'rotate-180' : ''}`}
-                    />
-                  </a>
+                  {/* The label navigates; the chevron toggles. Hover alone left the
+                      submenu unreachable by touch and keyboard. */}
+                  <span className={`${pill(active === item.key)} pr-1.5`}>
+                    <a href={item.href} className="flex items-center gap-1.5 lg:gap-2">
+                      <item.icon size={16} strokeWidth={1.9} />
+                      {item.label}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setAboutOpen((v) => !v)}
+                      aria-expanded={aboutOpen}
+                      aria-label={`${item.label} submenu`}
+                      className="grid h-5 w-5 place-items-center rounded-full text-current"
+                    >
+                      <ChevronDown
+                        size={14}
+                        className={`transition-transform duration-300 ${aboutOpen ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+                  </span>
 
                   <AnimatePresence>
                     {aboutOpen && (
@@ -133,6 +151,7 @@ export default function Navigation() {
                           <a
                             key={c.href}
                             href={c.href}
+                            onClick={() => setAboutOpen(false)}
                             className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-[0.92rem] text-dim transition-colors hover:bg-surface-2 hover:text-paper ${
                               i > 0 ? 'mt-0.5 border-t border-line-2 pt-3' : ''
                             }`}
