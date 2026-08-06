@@ -7,7 +7,7 @@ export const IDENTITY = {
   email: "aniketawasthi.work@gmail.com",
   linkedin: "https://www.linkedin.com/in/aniket-awasthi08/",
   github: "https://github.com/aniketx23",
-  whatsapp: "", // TODO: Add WhatsApp number
+  whatsapp: "919837266622", // country code + digits, no "+"
   calendly: "", // TODO: Add booking link
 };
 
