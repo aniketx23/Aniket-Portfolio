@@ -15,6 +15,12 @@ export const POSITIONING = {
   hero: {
     h1: "I build operating systems for real businesses.",
     sub: "Custom procurement, expense, and workflow systems — AI-assisted, WhatsApp-native, live in production with ₹3+ crore moving through them. And websites that actually convert.",
+    // Rendered under the h1. Shorter and plainer than `sub` above, which is the
+    // long-form positioning paragraph kept for other surfaces.
+    subheadline:
+      "I turn WhatsApp and Excel into software — procurement, expense, and approval systems, live in production.",
+    // The role term, demoted out of the h1 but kept on the page for scanning/SEO.
+    role: "Full-Stack Software Engineer",
   },
   oneLiner: "Full-stack engineer who builds the operating systems of real businesses — AI-assisted procurement, expense, and workflow platforms moving crores in live production.",
 };

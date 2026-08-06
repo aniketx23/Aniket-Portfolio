@@ -6,18 +6,28 @@ import { Mail, ArrowRight } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa6';
 import SpaceBackdrop from '@/components/ui/SpaceBackdrop';
 import HeroAmbient, { type Brand } from '@/components/ui/HeroAmbient';
-import { IDENTITY, SOCIALS, COPY_BANK } from '@/data/content';
+import { IDENTITY, SOCIALS, COPY_BANK, POSITIONING } from '@/data/content';
 import { EASE_OUT_EXPO } from '@/lib/motion';
 
-const ROLE = ['Full-Stack', 'Software', 'Engineer'];
+/**
+ * The h1 is the canonical positioning line, split into display lines without
+ * duplicating the copy — `POSITIONING.hero.h1` stays the single source of truth,
+ * and these word offsets only decide where it breaks.
+ */
+const HEADLINE = (() => {
+  const w = POSITIONING.hero.h1.split(' ');
+  return [w.slice(0, 2).join(' '), w.slice(2, 4).join(' '), w.slice(4).join(' ')];
+})();
 
+// The headline block is wider and shorter than the old poster-word stack, so the
+// floating icons sit further out to stay clear of the text and its glow.
 const floatingSocials = [
   {
     icon: FaGithub,
     href: SOCIALS.github,
     label: 'GitHub',
     color: '#b7a6ff',
-    pos: 'right-[-3.5rem] top-[-2.5rem] lg:right-[-5.5rem]',
+    pos: 'right-[-5rem] top-[-3rem] lg:right-[-7rem]',
     delay: 0.9,
   },
   {
@@ -25,7 +35,7 @@ const floatingSocials = [
     href: SOCIALS.linkedin,
     label: 'LinkedIn',
     color: '#48a6ff',
-    pos: 'left-[-4rem] top-[34%] lg:left-[-6rem]',
+    pos: 'left-[-5.5rem] top-[34%] lg:left-[-7.5rem]',
     delay: 1.05,
   },
   {
@@ -33,7 +43,7 @@ const floatingSocials = [
     href: `mailto:${SOCIALS.email}`,
     label: 'Email',
     color: '#f0bd68',
-    pos: 'right-[-3rem] bottom-[1.5rem] lg:right-[-5rem]',
+    pos: 'right-[-5rem] bottom-[1.5rem] lg:right-[-7rem]',
     delay: 1.2,
   },
 ];
@@ -57,7 +67,7 @@ export default function Hero() {
       <SpaceBackdrop />
       <HeroAmbient active={active} />
 
-      {/* Top-left — name + what I build (aligned to the role, right-justified) */}
+      {/* Top-left — name + the role term, demoted out of the h1 but kept for scanning */}
       <motion.div
         variants={fade}
         initial="hidden"
@@ -67,9 +77,8 @@ export default function Hero() {
       >
         <p className="mono text-[0.72rem] uppercase leading-[1.9] tracking-[0.18em] text-faint">
           {IDENTITY.name} ·<br />
-          Building operating<br />
-          systems for real<br />
-          businesses.
+          Full-Stack Software<br />
+          Engineer
         </p>
       </motion.div>
 
@@ -96,7 +105,7 @@ export default function Hero() {
         </span>
       </div>
 
-      {/* Center — the loud role, with floating clickable socials around it */}
+      {/* Center — the positioning line, with floating clickable socials around it */}
       <div className="relative z-10">
         {floatingSocials.map((s) => {
           const brand: Brand = { key: s.label, color: s.color, Icon: s.icon };
@@ -141,16 +150,16 @@ export default function Hero() {
         })}
 
         <h1 className="text-center">
-          {ROLE.map((line, i) => (
+          {HEADLINE.map((line, i) => (
             <motion.span
               key={line}
               variants={fade}
               initial="hidden"
               animate="visible"
               custom={0.15 + i * 0.12}
-              className="display block uppercase leading-[0.92] tracking-[-0.01em] text-paper"
+              className="display block leading-[1.06] tracking-[-0.005em] text-paper"
               style={{
-                fontSize: 'clamp(2.6rem, 11vw, 8.5rem)',
+                fontSize: 'clamp(1.75rem, 5.5vw, 4.25rem)',
                 fontWeight: 600,
                 textShadow:
                   '0 0 45px color-mix(in oklab, var(--accent) 30%, transparent), 0 0 90px color-mix(in oklab, var(--paper) 12%, transparent)',
@@ -162,13 +171,24 @@ export default function Hero() {
         </h1>
       </div>
 
+      {/* Sub-headline — plain-language version of the promise, above the CTA */}
+      <motion.p
+        variants={fade}
+        initial="hidden"
+        animate="visible"
+        custom={0.7}
+        className="relative z-10 mt-7 max-w-[34rem] text-center text-[0.98rem] leading-relaxed text-dim"
+      >
+        {POSITIONING.hero.subheadline}
+      </motion.p>
+
       {/* Center CTA */}
       <motion.div
         variants={fade}
         initial="hidden"
         animate="visible"
         custom={0.75}
-        className="relative z-20 mt-11"
+        className="relative z-20 mt-9"
       >
         <a
           href="#contact"
