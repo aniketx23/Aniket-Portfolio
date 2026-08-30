@@ -49,3 +49,6 @@ HANDOFF.md
 # HANDOFF.md is ignored). They stay on disk so agent runs still load them.
 CLAUDE.md
 MASTER_PORTFOLIO_AND_SITE_BRIEF.md
+# Cross-project strategy spine — positioning, pricing and transition planning.
+# Same class as HANDOFF.md: internal, and the repo is public.
+CORE_CONTEXT.md

@@ -2,72 +2,95 @@
 
 import SectionHeader from '@/components/ui/SectionHeader';
 import { Stagger, RevealItem } from '@/components/ui/Reveal';
+import { MaskText, ScrollRail } from '@/components/ui/Motion';
+import { slideIn } from '@/lib/motion';
 import { JOURNEY, type JourneyEntry } from '@/data/content';
 
+/** Rows arrive from the left, following the rail rather than fighting it. */
+const ROW = slideIn(-1, 28);
+
 /**
- * A calm vertical timeline: one hairline spine on the left, a small node dot
- * per entry, and the fact set as mono year → serif title → dim body. The spine
- * is drawn per row so it starts at the first node and terminates at the last.
+ * The journey as a ledger, not a timeline.
+ *
+ * The old layout was a hairline spine with a narrow text column, which left
+ * roughly half the viewport empty and read as an unstyled list next to the
+ * cards above it. This uses the page's own record language instead (see
+ * `.ledger`/`.led` in globals.css, and the "DIRECT LINES" panel in Contact):
+ * one ruled full-width row per year, tabular mono year on the left, a running
+ * entry index on the right, so the row spans the measure and reads as a
+ * register of shipped work.
+ *
+ * Only `year`/`title`/`body` exist on an entry — nothing here invents a metric.
+ *
+ * Motion: a `ScrollRail` pinned to the left terminus of the rules fills gold
+ * with scroll progress, so the register reads as being worked through. Rows
+ * enter from the left on a stagger, titles ride up per word, and hover nudges
+ * the row content 4px right while lighting the running index. Transform and
+ * colour only — nothing here paints or reflows per frame.
  */
 export default function Journey() {
-  const lastIndex = JOURNEY.length - 1;
+  const total = String(JOURNEY.length).padStart(2, '0');
 
   return (
     <section id="journey" className="section">
       <div className="container">
-        <SectionHeader index="01" label="JOURNEY" title="The road here." />
+        <SectionHeader index="02" label="JOURNEY" title="The road here." />
 
-        <Stagger as="ol" stagger={0.09} className="mt-14 max-w-3xl">
+        {/* The rail is a SIBLING of the list, not a child: an <ol> may only
+            contain <li>, and a decorative <span> inside it is a real a11y
+            violation (adaptable/list-children). The wrapper carries `relative`
+            so the rail still anchors to the list's left terminus. Rows keep
+            their rules edge-to-edge and indent only their content, so the rail
+            never crowds the year. */}
+        <div className="relative mt-14">
+          <ScrollRail className="left-0" />
+
+          <Stagger as="ol" stagger={0.07} className="border-t border-line">
+
           {JOURNEY.map((entry: JourneyEntry, i) => {
             const isNow = entry.year === 'Now';
-            const isFirst = i === 0;
-            const isLast = i === lastIndex;
-
-            // Spine segment: full row for the middle, a cap at each end so the
-            // line begins at the first node and stops at the last.
-            const spine = isFirst
-              ? 'top-[0.68rem] bottom-0'
-              : isLast
-                ? 'top-0 h-[0.68rem]'
-                : 'top-0 bottom-0';
 
             return (
               <RevealItem
                 as="li"
                 key={entry.year}
-                className="grid grid-cols-[1.25rem_1fr] gap-x-5 sm:gap-x-7"
+                variants={ROW}
+                className={`group grid grid-cols-1 gap-x-10 gap-y-3 border-b border-line py-7 pl-5 pr-2 transition-colors duration-300 hover:bg-surface-2/30 sm:grid-cols-[8rem_1fr_5.5rem] sm:py-9 sm:pl-7 ${
+                  isNow ? 'bg-surface-2/20' : ''
+                }`}
               >
-                {/* Rail — hairline spine + node dot */}
-                <div className="relative flex flex-col items-center">
+                {/* Year — the ledger key */}
+                <div className="flex items-center gap-2.5 transition-transform duration-500 ease-out group-hover:translate-x-1 sm:block">
                   <span
-                    aria-hidden
-                    className={`absolute left-1/2 w-px -translate-x-1/2 bg-line ${spine}`}
-                  />
-                  <span
-                    aria-hidden
-                    className={`relative mt-[0.4rem] h-[9px] w-[9px] rounded-full ring-4 ring-bg ${
-                      isNow ? 'bg-accent' : 'bg-faint'
+                    className={`tabular block text-[1.5rem] leading-none transition-colors duration-300 ${
+                      isNow ? 'text-accent' : 'text-paper group-hover:text-accent'
                     }`}
-                  />
-                </div>
-
-                {/* Entry */}
-                <div className={isLast ? 'pb-0' : 'pb-11'}>
-                  <span
-                    className="index"
-                    style={isNow ? { color: 'var(--accent)' } : undefined}
                   >
                     {entry.year}
                   </span>
-                  <h3 className="h3 mt-1.5">{entry.title}</h3>
-                  <p className="mt-2.5 max-w-[56ch] leading-relaxed text-dim">
-                    {entry.body}
-                  </p>
+                  {isNow && <span className="live-dot sm:mt-3" />}
                 </div>
+
+                {/* The record itself */}
+                <div className="min-w-0 transition-transform duration-500 ease-out group-hover:translate-x-1">
+                  <MaskText as="h3" text={entry.title} className="h3 leading-tight" delay={0.08} />
+                  <p className="mt-2.5 max-w-[62ch] leading-relaxed text-dim">{entry.body}</p>
+                </div>
+
+                {/* Running index — right-aligned so the rows read as a register */}
+                <span
+                  className={`index tabular hidden self-start pt-2 text-right transition-colors duration-300 sm:block ${
+                    isNow ? 'text-accent' : 'group-hover:text-accent'
+                  }`}
+                >
+                  {String(i + 1).padStart(2, '0')}
+                  <span className="text-faint/50"> / {total}</span>
+                </span>
               </RevealItem>
             );
           })}
-        </Stagger>
+          </Stagger>
+        </div>
       </div>
     </section>
   );

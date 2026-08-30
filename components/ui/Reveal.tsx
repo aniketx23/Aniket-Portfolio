@@ -75,14 +75,20 @@ export function Stagger({
   );
 }
 
-/** A single child of `<Stagger>`. Inherits the parent's timing. */
+/**
+ * A single child of `<Stagger>`. Inherits the parent's timing.
+ *
+ * `children` is optional: a purely decorative item — a rule that draws itself,
+ * a bar that scales in — has nothing inside it but still needs to take its
+ * turn in the parent's cascade.
+ */
 export function RevealItem({
   children,
   className,
   variants = fadeUp,
   as = 'div',
 }: {
-  children: ReactNode;
+  children?: ReactNode;
   className?: string;
   variants?: Variants;
   as?: ElementType;

@@ -24,12 +24,16 @@ const GOLD_LINE = 1;
 
 // The headline block is wider and shorter than the old poster-word stack, so the
 // floating icons sit further out to stay clear of the text and its glow.
+// Each brand gets its own streak tilt so the three hovers read as distinct
+// weather rather than the same shower recoloured. Angles lean away from the
+// icon's own corner, so the shower appears to blow off the icon you touched.
 const floatingSocials = [
   {
     icon: FaGithub,
     href: SOCIALS.github,
     label: 'GitHub',
     color: '#b7a6ff',
+    angle: 18,
     pos: 'right-[-5rem] top-[-3rem] lg:right-[-7rem]',
     delay: 0.9,
   },
@@ -38,6 +42,7 @@ const floatingSocials = [
     href: SOCIALS.linkedin,
     label: 'LinkedIn',
     color: '#48a6ff',
+    angle: -24,
     pos: 'left-[-5.5rem] top-[34%] lg:left-[-7.5rem]',
     delay: 1.05,
   },
@@ -46,6 +51,7 @@ const floatingSocials = [
     href: `mailto:${SOCIALS.email}`,
     label: 'Email',
     color: '#f0bd68',
+    angle: 6,
     pos: 'right-[-5rem] bottom-[1.5rem] lg:right-[-7rem]',
     delay: 1.2,
   },
@@ -81,6 +87,10 @@ export default function Hero() {
   const shown = revealed || !!prefersReduced;
   const state = shown ? 'visible' : 'hidden';
 
+  // 0.6s rather than 0.9s: the last headline line is the LCP element, so its
+  // delay + duration is added directly to the largest paint. Combined with the
+  // tighter stagger below the whole reveal lands in ~0.9s, inside the brief's
+  // "under 1.2s" load budget.
   const fade = {
     hidden: { opacity: 0, y: 18 },
     visible: (d = 0) => ({
@@ -88,13 +98,17 @@ export default function Hero() {
       y: 0,
       transition: prefersReduced
         ? { duration: 0 }
-        : { duration: 0.9, ease: EASE_OUT_EXPO, delay: d },
+        : { duration: 0.6, ease: EASE_OUT_EXPO, delay: d },
     }),
   };
 
   return (
+    // `data-brand-active` drives the CSS that fades the white shower out while
+    // a brand is hovered. An attribute rather than a prop, so SpaceBackdrop
+    // stays a server component instead of re-rendering on every hover.
     <section
       id="home"
+      data-brand-active={active ? '' : undefined}
       className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 pt-28 pb-20"
     >
       <SpaceBackdrop />
@@ -141,7 +155,7 @@ export default function Hero() {
       {/* Center — the positioning line, with floating clickable socials around it */}
       <div className="relative z-10">
         {floatingSocials.map((s) => {
-          const brand: Brand = { key: s.label, color: s.color, Icon: s.icon };
+          const brand: Brand = { key: s.label, color: s.color, angle: s.angle, Icon: s.icon };
           return (
             <motion.a
               key={s.label}
@@ -200,7 +214,7 @@ export default function Hero() {
               variants={fade}
               initial="hidden"
               animate={state}
-              custom={0.15 + i * 0.12}
+              custom={0.12 + i * 0.08}
               className={`display block leading-[1.06] tracking-[-0.005em] ${
                 i === GOLD_LINE ? 'text-accent' : 'text-paper'
               }`}

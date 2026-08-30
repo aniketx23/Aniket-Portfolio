@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   motion,
   AnimatePresence,
@@ -19,6 +19,24 @@ type Phase = 'load' | 'welcome' | 'expand';
 type Mode = 'pending' | 'play' | 'skip';
 
 const SEEN_KEY = 'preloader:seen';
+
+/**
+ * Phase durations, hoisted so the effect that schedules them and the render
+ * that reads `expand` cannot drift apart.
+ *
+ * The curtain gates the largest contentful paint — nothing behind it can count
+ * as painted — so the full sequence is kept short deliberately. Total:
+ * 600+40+260+360+20 = 1280ms (was 2110ms, which measured LCP 4.5s on throttled
+ * mobile).
+ */
+const TIMING = {
+  normal: { load: 600, welcome: 260, expand: 360, gap: 40, tail: 20 },
+  reduced: { load: 200, welcome: 120, expand: 200, gap: 30, tail: 20 },
+} as const;
+
+/** Resting size of the centre pill, in px. The expand scales up from this. */
+const PILL_W = 300;
+const PILL_H = 92;
 
 declare global {
   interface Window {
@@ -52,6 +70,12 @@ export default function Preloader() {
   const [phase, setPhase] = useState<Phase>('load');
   const [reduced, setReduced] = useState(false);
   const [mode, setMode] = useState<Mode>('pending');
+  // Measured via a callback ref rather than an effect: it lands before paint
+  // and keeps this file off the `react-hooks/set-state-in-effect` baseline.
+  const [vp, setVp] = useState<{ w: number; h: number } | null>(null);
+  const measureRef = useCallback((node: HTMLDivElement | null) => {
+    if (node) setVp({ w: window.innerWidth, h: window.innerHeight });
+  }, []);
 
   const count = useMotionValue(0);
   const rounded = useTransform(count, (v) => String(Math.round(v)).padStart(3, '0'));
@@ -87,26 +111,24 @@ export default function Preloader() {
     document.body.style.overflow = 'hidden';
     window.scrollTo(0, 0);
 
-    const loadMs = isReduced ? 300 : 1200;
-    const welcomeMs = isReduced ? 150 : 400;
-    const expandMs = isReduced ? 250 : 420;
-    // Breathing room between phases: enough for the count to land on 100 before
-    // the welcome beat takes over.
-    const gap = isReduced ? 40 : 60;
-    const tail = isReduced ? 20 : 30;
-    const controls = animate(count, 100, { duration: loadMs / 1000, ease: 'linear' });
-    const tWelcome = setTimeout(() => setPhase('welcome'), loadMs + gap);
-    const tExpand = setTimeout(() => setPhase('expand'), loadMs + gap + welcomeMs);
+    const t = TIMING[isReduced ? 'reduced' : 'normal'];
+    const controls = animate(count, 100, { duration: t.load / 1000, ease: 'linear' });
+    const tWelcome = setTimeout(() => setPhase('welcome'), t.load + t.gap);
+    const tExpand = setTimeout(() => setPhase('expand'), t.load + t.gap + t.welcome);
     const tDone = setTimeout(() => {
       setShow(false);
-      // Record it now, not on exit-complete: if the tab is closed mid-fade the
-      // intro should still count as seen.
+      // Release the hero at the START of the exit fade, not after it. The fade
+      // is 300ms and the hero's own reveal is ~900ms, so they cross-fade — the
+      // curtain is long gone before the headline lands. Waiting for
+      // exit-complete simply stacked 300ms in front of the largest paint.
+      announceDone();
+      // Record it now: if the tab is closed mid-fade the intro still counts as seen.
       try {
         sessionStorage.setItem(SEEN_KEY, '1');
       } catch {
         /* private mode: it simply plays again next load */
       }
-    }, loadMs + gap + welcomeMs + expandMs + tail);
+    }, t.load + t.gap + t.welcome + t.expand + t.tail);
 
     return () => {
       controls.stop();
@@ -119,13 +141,16 @@ export default function Preloader() {
 
   const onExitComplete = () => {
     document.body.style.overflow = '';
-    // Only now is the hero actually uncovered.
-    announceDone();
   };
 
   const name = IDENTITY.name.split(' ')[0];
   const bars = [22, 40, 15, 32]; // equalizer bar heights
-  const expandMs = reduced ? 250 : 420;
+  const expandMs = TIMING[reduced ? 'reduced' : 'normal'].expand;
+  // Cover 150% of the viewport from the pill's resting box, using transform
+  // only. Animating width/height instead made every frame of the expand a
+  // layout shift (measured CLS 0.42-1.22 on mobile).
+  const expandX = vp ? (vp.w * 1.5) / PILL_W : 1;
+  const expandY = vp ? (vp.h * 1.5) / PILL_H : 1;
 
   // Seen already this tab: render nothing at all, so there is no exit fade to sit through.
   if (mode === 'skip') return null;
@@ -133,9 +158,13 @@ export default function Preloader() {
   return (
     <AnimatePresence onExitComplete={onExitComplete}>
       {show && (
+        // Purely decorative chrome: the real content is already in the DOM
+        // behind it, so assistive tech should go straight there rather than
+        // sit through a count-up. Also clears the `landmarks/region` finding.
         <motion.div
           key="preloader"
           data-preloader
+          aria-hidden
           className="fixed inset-0 z-[300] overflow-hidden bg-paper text-bg"
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3, ease: EASE }}
@@ -183,72 +212,83 @@ export default function Preloader() {
             </motion.div>
           </div>
 
-          {/* Centre: loading pill that swells smoothly into the reveal */}
+          {/* Centre: loading pill that swells smoothly into the reveal.
+              The swelling ink field is a separate, purely-transformed layer so
+              the text riding on top is never stretched by the scale. */}
           <div className="absolute inset-0 grid place-items-center">
-            <motion.div
-              className="relative flex items-center justify-center overflow-hidden bg-bg text-paper"
-              style={{
-                boxShadow:
-                  '0 30px 80px -20px rgba(0,0,0,0.5), 0 0 60px -20px color-mix(in oklab, var(--accent) 60%, transparent)',
-              }}
-              initial={{ width: 300, height: 92, borderRadius: 999 }}
-              animate={
-                phase === 'expand'
-                  ? { width: '150vw', height: '150vh', borderRadius: 0 }
-                  : { width: 300, height: 92, borderRadius: 999 }
-              }
-              transition={{ duration: expandMs / 1000, ease: EASE_IN_OUT }}
+            <div
+              ref={measureRef}
+              className="relative grid place-items-center"
+              style={{ width: PILL_W, height: PILL_H }}
             >
-              {/* accent sheen on the leading edge */}
-              <span
+              <motion.div
                 aria-hidden
-                className="absolute left-0 top-0 h-full w-1/3"
+                className="absolute inset-0 overflow-hidden rounded-full bg-bg"
                 style={{
-                  background:
-                    'linear-gradient(90deg, color-mix(in oklab, var(--accent) 45%, transparent), transparent)',
+                  boxShadow:
+                    '0 30px 80px -20px rgba(0,0,0,0.5), 0 0 60px -20px color-mix(in oklab, var(--accent) 60%, transparent)',
                 }}
-              />
-              <AnimatePresence>
-                {phase === 'load' && (
-                  <motion.div
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="relative flex items-center gap-4 px-7"
-                  >
-                    <span className="mono text-[0.82rem] uppercase tracking-[0.28em] text-paper">
-                      Loading
-                    </span>
-                    <span className="h-7 w-px bg-paper/20" />
-                    <span className="tabular text-[0.9rem] text-paper">
-                      <motion.span>{rounded}</motion.span>
-                      <span className="text-accent"> %</span>
-                    </span>
-                    <span className="h-1.5 w-14 overflow-hidden rounded-full bg-paper/15">
-                      <motion.span
-                        className="block h-full rounded-full bg-accent"
-                        style={{ width: fillWidth }}
-                      />
-                    </span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-              {/* Welcome beat: shown at 100%, then it swells out to reveal the site */}
-              <AnimatePresence>
-                {(phase === 'welcome' || phase === 'expand') && (
-                  <motion.div
-                    key="welcome"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.55, ease: EASE }}
-                    className="relative px-8"
-                  >
-                    <span className="display text-[clamp(1.5rem,4.5vw,2.6rem)] leading-none text-paper">
-                      Welcome<span className="text-accent">.</span>
-                    </span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.div>
+                initial={{ scaleX: 1, scaleY: 1 }}
+                animate={
+                  phase === 'expand'
+                    ? { scaleX: expandX, scaleY: expandY }
+                    : { scaleX: 1, scaleY: 1 }
+                }
+                transition={{ duration: expandMs / 1000, ease: EASE_IN_OUT }}
+              >
+                {/* accent sheen on the leading edge */}
+                <span
+                  className="absolute left-0 top-0 h-full w-1/3"
+                  style={{
+                    background:
+                      'linear-gradient(90deg, color-mix(in oklab, var(--accent) 45%, transparent), transparent)',
+                  }}
+                />
+              </motion.div>
+
+              <div className="relative grid place-items-center text-paper">
+                <AnimatePresence>
+                  {phase === 'load' && (
+                    <motion.div
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="col-start-1 row-start-1 flex items-center gap-4 px-7"
+                    >
+                      <span className="mono text-[0.82rem] uppercase tracking-[0.28em] text-paper">
+                        Loading
+                      </span>
+                      <span className="h-7 w-px bg-paper/20" />
+                      <span className="tabular text-[0.9rem] text-paper">
+                        <motion.span>{rounded}</motion.span>
+                        <span className="text-accent"> %</span>
+                      </span>
+                      <span className="h-1.5 w-14 overflow-hidden rounded-full bg-paper/15">
+                        <motion.span
+                          className="block h-full rounded-full bg-accent"
+                          style={{ width: fillWidth }}
+                        />
+                      </span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+                {/* Welcome beat: shown at 100%, then the field swells out to reveal the site */}
+                <AnimatePresence>
+                  {(phase === 'welcome' || phase === 'expand') && (
+                    <motion.div
+                      key="welcome"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.55, ease: EASE }}
+                      className="col-start-1 row-start-1 px-8"
+                    >
+                      <span className="display whitespace-nowrap text-[clamp(1.5rem,4.5vw,2.6rem)] leading-none text-paper">
+                        Welcome<span className="text-accent">.</span>
+                      </span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
           </div>
         </motion.div>
       )}

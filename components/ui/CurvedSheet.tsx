@@ -1,7 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { motion, useScroll, useTransform, useMotionTemplate } from 'framer-motion';
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useMotionTemplate,
+  useReducedMotion,
+} from 'framer-motion';
 
 /**
  * Wraps a run of sections in a sheet whose top edge is arced while it scrolls
@@ -23,6 +29,7 @@ export default function CurvedSheet({
   const [start, setStart] = useState(0);
   const [vh, setVh] = useState(900);
   const [maxCurve, setMaxCurve] = useState(80);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
     const measure = () => {
@@ -47,7 +54,11 @@ export default function CurvedSheet({
   return (
     <motion.div
       ref={ref}
-      style={{ zIndex: z, borderTopLeftRadius: topRadius, borderTopRightRadius: topRadius }}
+      style={
+        reduce
+          ? { zIndex: z }
+          : { zIndex: z, borderTopLeftRadius: topRadius, borderTopRightRadius: topRadius }
+      }
       className={`relative overflow-hidden border-t border-[color-mix(in_oklab,var(--paper)_14%,transparent)] bg-bg shadow-[0_-28px_70px_-12px_rgba(0,0,0,0.9)] ${className}`}
     >
       {children}

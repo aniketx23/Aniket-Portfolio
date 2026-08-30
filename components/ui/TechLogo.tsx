@@ -55,7 +55,7 @@ export default function TechLogo({
         className="group relative inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2/40 px-2.5 py-1.5 text-[0.78rem] text-paper outline-none transition-colors hover:border-[color-mix(in_oklab,var(--brand)_55%,var(--line))]"
       >
         {glow}
-        <Icon size={15} className="relative text-[color:var(--brand)]" />
+        <Icon aria-hidden size={15} className="relative text-[color:var(--brand)]" />
         <span className="relative">{name}</span>
       </motion.button>
     );
@@ -67,7 +67,7 @@ export default function TechLogo({
       className="group relative flex w-full flex-col items-center gap-2 rounded-xl border border-line bg-surface-2/40 px-2 py-3.5 outline-none transition-colors hover:border-[color-mix(in_oklab,var(--brand)_45%,var(--line))]"
     >
       {glow}
-      <Icon size={28} className="relative text-[color:var(--brand)]" />
+      <Icon aria-hidden size={28} className="relative text-[color:var(--brand)]" />
       <span className="relative mono text-center text-[0.56rem] uppercase leading-tight tracking-[0.08em] text-faint transition-colors group-hover:text-paper">
         {name}
       </span>

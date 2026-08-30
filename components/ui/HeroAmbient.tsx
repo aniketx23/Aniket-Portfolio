@@ -3,7 +3,13 @@
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import type { ComponentType } from 'react';
 
-export type Brand = { key: string; color: string; Icon: ComponentType<{ className?: string }> };
+export type Brand = {
+  key: string;
+  color: string;
+  /** Streak tilt in degrees, so each brand's shower reads as its own weather. */
+  angle?: number;
+  Icon: ComponentType<{ className?: string }>;
+};
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -31,7 +37,11 @@ export default function HeroAmbient({ active }: { active: Brand | null }) {
 
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-      <AnimatePresence mode="wait">
+      {/* No `mode="wait"`: hovering a second icon while the first is still
+          exiting would otherwise queue the incoming brand behind a 0.55s exit
+          and it would never bloom. Sync mode cross-fades the two layers, which
+          is what overlapping absolutely-positioned washes want anyway. */}
+      <AnimatePresence>
         {active && (
           <motion.div
             key={active.key}
@@ -64,7 +74,10 @@ export default function HeroAmbient({ active }: { active: Brand | null }) {
                 opacity: 0.28,
                 scale: reduced ? 1 : [1, 1.05, 1],
               }}
-              exit={{ opacity: 0, scale: 0.9 }}
+              // The transition below is per-state, so without an explicit exit
+              // transition the exiting `scale` inherits `repeat: Infinity` and
+              // never settles — AnimatePresence then never unmounts the layer.
+              exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.4, ease: EASE } }}
               transition={{
                 opacity: { duration: 0.6, ease: EASE },
                 scale: reduced
@@ -75,32 +88,50 @@ export default function HeroAmbient({ active }: { active: Brand | null }) {
               <active.Icon />
             </motion.div>
 
-            {/* brand-tinted star shower */}
+            {/* Brand-tinted star shower.
+
+                Two nested spans on purpose. Framer writes transforms as
+                `translate… rotate(…)`, and CSS applies them right-to-left, so
+                animating `y` on a rotated element tilts the streak but still
+                drops it straight down. Rotating the OUTER span puts the inner
+                span's `y` into the rotated frame, so each streak travels along
+                its own tilt — the same diagonal the CSS ambient stars use via
+                `rotate(var(--ang)) translateX(var(--dist))`. */}
             {!reduced &&
               STREAKS.map((s, i) => (
-                <motion.span
+                <span
                   key={`${active.key}-${i}`}
-                  className="absolute block rounded-full"
+                  className="absolute block"
                   style={{
                     left: s.left,
                     top: 0,
-                    width: 2,
-                    height: s.len,
                     transformOrigin: 'top center',
-                    rotate: '18deg',
-                    background: `linear-gradient(to bottom, transparent, ${active.color})`,
-                    willChange: 'transform, opacity',
+                    transform: `rotate(${active.angle ?? 18}deg)`,
                   }}
-                  initial={{ y: '-22vh', opacity: 0 }}
-                  animate={{ y: '120vh', opacity: [0, 1, 1, 0] }}
-                  transition={{
-                    duration: s.dur,
-                    delay: s.delay,
-                    repeat: Infinity,
-                    repeatDelay: 0.5,
-                    ease: 'easeIn',
-                  }}
-                />
+                >
+                  <motion.span
+                    className="block rounded-full"
+                    style={{
+                      width: 2,
+                      height: s.len,
+                      background: `linear-gradient(to bottom, transparent, ${active.color})`,
+                      willChange: 'transform, opacity',
+                    }}
+                    initial={{ y: '-22vh', opacity: 0 }}
+                    animate={{ y: '140vh', opacity: [0, 1, 1, 0] }}
+                    // Without a finite exit these `repeat: Infinity` streaks never
+                    // settle, so AnimatePresence never unmounts the layer — every
+                    // brand hovered left ~8 streaks looping forever at opacity 0.
+                    exit={{ opacity: 0, transition: { duration: 0.2 } }}
+                    transition={{
+                      duration: s.dur,
+                      delay: s.delay,
+                      repeat: Infinity,
+                      repeatDelay: 0.5,
+                      ease: 'easeIn',
+                    }}
+                  />
+                </span>
               ))}
           </motion.div>
         )}

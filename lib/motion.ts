@@ -39,3 +39,54 @@ export const fadeUp: Variants = {
     transition: { duration: 0.8, ease: EASE_OUT_EXPO },
   },
 };
+
+/**
+ * Everything below is compositor-only: `transform` and `opacity`, nothing else.
+ *
+ * This is a hard rule, not a preference. Measured on this page, animating
+ * `filter`, `width/height`, `border-radius` or `box-shadow` forces a paint or
+ * layout on every frame and drops the hero from 60fps to ~30fps. Reach for a
+ * variant here before inventing one; if a new variant needs a property that is
+ * not transform or opacity, it does not belong in this file.
+ */
+
+/** Rise + settle, further than fadeUp — for section-level blocks. */
+export const riseIn: Variants = {
+  hidden: { opacity: 0, y: 40 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE_OUT_EXPO } },
+};
+
+/** Enter from the side. `slideIn(-1)` from the left, `slideIn(1)` from the right. */
+export const slideIn = (dir: -1 | 1 = 1, distance = 48): Variants => ({
+  hidden: { opacity: 0, x: dir * distance },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.85, ease: EASE_OUT_EXPO } },
+});
+
+/** Settle in from slightly small — good for cards and tiles. */
+export const scaleIn: Variants = {
+  hidden: { opacity: 0, scale: 0.94, y: 18 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: { duration: 0.8, ease: EASE_OUT_EXPO },
+  },
+};
+
+/** A word inside <MaskText>: rides up from under its own clipping line. */
+export const maskWord: Variants = {
+  hidden: { y: '110%' },
+  visible: { y: '0%', transition: { duration: 0.85, ease: EASE_OUT_EXPO } },
+};
+
+/** A rule/underline that draws itself. Pair with `origin-left`. */
+export const drawLine: Variants = {
+  hidden: { scaleX: 0 },
+  visible: { scaleX: 1, transition: { duration: 1.1, ease: EASE_OUT_EXPO } },
+};
+
+/** A vertical rail that draws downward. Pair with `origin-top`. */
+export const drawRail: Variants = {
+  hidden: { scaleY: 0 },
+  visible: { scaleY: 1, transition: { duration: 1.2, ease: EASE_OUT_EXPO } },
+};

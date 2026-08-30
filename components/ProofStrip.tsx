@@ -1,12 +1,18 @@
 'use client';
 
-import { Reveal } from '@/components/ui/Reveal';
+import { Reveal, Stagger, RevealItem } from '@/components/ui/Reveal';
+import { Sheen } from '@/components/ui/Motion';
+import { scaleIn } from '@/lib/motion';
 import { PROOF_STRIP } from '@/data/content';
 
 /**
  * A quiet proof band that sits directly under the hero and echoes its ledger:
  * five production facts in one framed row, split by hairline dividers, with the
  * ₹ figures carrying the gold accent. Wraps to two per row on small screens.
+ *
+ * Motion: the frame rises first, then the five facts settle in one at a time —
+ * a ledger being filled out rather than five things appearing at once. Hover
+ * sweeps a single gold light across the cell. Transform and opacity only.
  */
 export default function ProofStrip() {
   const { numbers, caption } = PROOF_STRIP;
@@ -17,34 +23,46 @@ export default function ProofStrip() {
         <Reveal className="panel overflow-hidden">
           {/* gap-px over a line-tinted track renders the dividers; cells cover
               the track, so only the 1px seams between facts show through. */}
-          <ul className="grid grid-cols-2 gap-px bg-line sm:grid-cols-5">
+          <Stagger
+            as="ul"
+            className="grid grid-cols-2 gap-px bg-line sm:grid-cols-5"
+            stagger={0.075}
+            delay={0.12}
+          >
             {numbers.map((n, i) => {
               const isFigure = n.includes('₹');
               const isLast = i === numbers.length - 1;
               return (
-                <li
+                <RevealItem
                   key={n}
-                  className={`flex items-center justify-center bg-surface px-5 py-6 text-center ${
+                  as="li"
+                  variants={scaleIn}
+                  className={`group relative flex items-center justify-center overflow-hidden bg-surface px-5 py-6 text-center ${
                     isLast ? 'col-span-2 sm:col-span-1' : ''
                   }`}
                 >
+                  <Sheen />
+                  {/* The money figures lean in a touch further than the rest —
+                      scale only, so the hover stays on the compositor. */}
                   <span
-                    className={`tabular text-[0.78rem] leading-snug ${
-                      isFigure ? 'text-accent' : 'text-paper'
+                    className={`tabular relative inline-block text-[0.78rem] leading-snug transition-transform duration-500 ease-out ${
+                      isFigure
+                        ? 'text-accent group-hover:scale-[1.06]'
+                        : 'text-paper group-hover:scale-[1.02]'
                     }`}
                   >
                     {n}
                   </span>
-                </li>
+                </RevealItem>
               );
             })}
-          </ul>
+          </Stagger>
         </Reveal>
 
-        <div className="mt-4 flex items-center gap-2.5">
+        <Reveal delay={0.25} className="mt-4 flex items-center gap-2.5">
           <span className="live-dot" aria-hidden />
           <p className="mono text-[0.72rem] leading-none text-faint">{caption}</p>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

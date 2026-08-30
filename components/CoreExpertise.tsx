@@ -158,7 +158,7 @@ export default function CoreExpertise() {
   return (
     <section id="skills" className="w-full py-10">
         <div className="container">
-          <SectionHeader index="02" label="DISCIPLINES" title="Core expertise." />
+          <SectionHeader index="01" label="DISCIPLINES" title="Core expertise." />
 
           <motion.div
             initial="hidden"

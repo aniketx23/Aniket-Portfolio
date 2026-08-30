@@ -53,24 +53,29 @@ export default function SpaceBackdrop() {
         />
       ))}
 
-      {/* shooting stars */}
-      {SHOOTING.map((s, i) => (
-        <span
-          key={`s-${i}`}
-          className="shooting-star"
-          style={
-            {
-              top: s.top,
-              left: s.left,
-              width: s.len,
-              '--ang': `${s.ang}deg`,
-              '--dist': '820px',
-              animationDuration: `${s.dur}s`,
-              animationDelay: `${s.delay}s`,
-            } as CSSProperties
-          }
-        />
-      ))}
+      {/* Shooting stars, grouped so the hero can fade the whole shower out in
+          one opacity step when a social icon is hovered — the brand shower
+          takes over the sky. Fading the group (rather than the stars) avoids
+          fighting the keyframes, which animate opacity themselves. */}
+      <div className="shooting-layer absolute inset-0">
+        {SHOOTING.map((s, i) => (
+          <span
+            key={`s-${i}`}
+            className="shooting-star"
+            style={
+              {
+                top: s.top,
+                left: s.left,
+                width: s.len,
+                '--ang': `${s.ang}deg`,
+                '--dist': '820px',
+                animationDuration: `${s.dur}s`,
+                animationDelay: `${s.delay}s`,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
 
       {/* --- Horizon: warm light behind a glowing planet limb --- */}
       {/* soft ambient bloom */}

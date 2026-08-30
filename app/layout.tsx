@@ -87,7 +87,14 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    // suppressHydrationWarning: the inline script below sets
+    // `data-preloaded` on <html> before React hydrates, so the client tree
+    // legitimately carries an attribute the server HTML did not.
+    <html
+      lang="en"
+      className={`${display.variable} ${sans.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
       {/* suppressHydrationWarning: browser extensions (e.g. Grammarly) inject
           data-* attributes on <body> before hydration, which would otherwise
           throw a false-positive hydration mismatch. */}

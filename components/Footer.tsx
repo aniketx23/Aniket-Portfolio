@@ -3,6 +3,7 @@
 import { Mail } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa6';
 import { Reveal } from '@/components/ui/Reveal';
+import { MaskText, Magnetic, DrawRule } from '@/components/ui/Motion';
 import { IDENTITY, NAV_LINKS, SOCIALS } from '@/data/content';
 
 const firstName = IDENTITY.name.split(' ')[0];
@@ -23,7 +24,7 @@ export default function Footer() {
           {/* Wordmark + tagline */}
           <div className="max-w-sm">
             <span className="display text-[1.6rem] leading-none">
-              {firstName}
+              <MaskText as="span" text={firstName} />
               <span className="text-accent">.</span>
             </span>
             <p className="mono mt-4 text-[0.8rem] leading-relaxed text-dim">
@@ -50,22 +51,24 @@ export default function Footer() {
 
             <div className="flex items-center gap-1">
               {socials.map(({ icon: Icon, href, label, external }) => (
-                <a
-                  key={label}
-                  href={href}
-                  aria-label={label}
-                  {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
-                  className="grid h-10 w-10 place-items-center rounded-[var(--r-sm)] text-dim transition-colors hover:text-paper"
-                >
-                  <Icon size={18} />
-                </a>
+                <Magnetic key={label} strength={0.35}>
+                  <a
+                    href={href}
+                    aria-label={label}
+                    {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
+                    className="grid h-10 w-10 place-items-center rounded-[var(--r-sm)] text-dim transition-colors duration-300 hover:text-accent"
+                  >
+                    <Icon aria-hidden size={18} />
+                  </a>
+                </Magnetic>
               ))}
             </div>
           </div>
         </Reveal>
 
-        {/* Bottom hairline row */}
-        <div className="mt-12 flex flex-col gap-2 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+        {/* Bottom hairline row — the rule draws itself in on enter */}
+        <DrawRule className="mt-12" />
+        <div className="flex flex-col gap-2 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <span className="mono text-[0.72rem] text-faint">
             © {year} {IDENTITY.name}
           </span>

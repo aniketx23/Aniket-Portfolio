@@ -19,7 +19,7 @@
 
   --paper: #ede9e1;
   --dim: #a8a296;
-  --faint: #6e6960;
+  --faint: #837d71; /* 4.69:1 on --bg — WCAG 1.4.3 AA. Was #6e6960 (3.51:1). */
 
   --accent: #e9b872;
   --accent-soft: color-mix(in oklab, #e9b872 16%, transparent);
@@ -281,6 +281,10 @@
   .link-underline:hover::after { transform: scaleX(1); transform-origin: left; }
 
   .live-dot {
+    /* Sized as a span, so it needs a blockified display of its own: as a bare
+       inline it collapses to 0x0 and only rendered because every previous use
+       happened to sit inside a flex container. */
+    display: inline-block;
     width: 7px;
     height: 7px;
     border-radius: 50%;
@@ -378,6 +382,17 @@ html[data-preloaded='1'] [data-preloader] { display: none !important; }
 .custom-cursor-active * { cursor: none !important; }
 
 /* ---------- Space backdrop: shooting stars + twinkle ---------- */
+/* The whole white shower fades out while a social icon is hovered, so the
+   brand-tinted shower owns the sky on its own. Opacity on the group, not the
+   stars: the stars animate their own opacity in keyframes, which would win
+   over a plain declaration here. */
+.shooting-layer {
+  transition: opacity 0.4s ease;
+}
+[data-brand-active] .shooting-layer {
+  opacity: 0;
+}
+
 .shooting-star {
   position: absolute;
   height: 1.5px;

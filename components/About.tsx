@@ -65,9 +65,9 @@ export default function About() {
             </div>
             <div className="flex min-w-0 flex-col">
               <Eyebrow>A Full-Stack Engineer</Eyebrow>
-              <h3 className="display mt-1 text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.02] text-paper">
+              <h2 className="display mt-1 text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.02] text-paper">
                 Aniket Awasthi<span className="text-accent">.</span>
-              </h3>
+              </h2>
               <p className="mt-2 text-[0.9rem] leading-relaxed text-dim">
                 I build and operate the internal systems businesses run on — AI-assisted,
                 WhatsApp-native, in production.
@@ -144,7 +144,7 @@ export default function About() {
             <div className="grid grid-cols-2 gap-2">
               {SERVICES.map(({ name, Icon }) => (
                 <span key={name} className="chip justify-start gap-1.5 py-1 text-[0.7rem]">
-                  <Icon size={13} className="text-accent" />
+                  <Icon aria-hidden size={13} className="text-accent" />
                   {name}
                 </span>
               ))}
@@ -171,7 +171,7 @@ export default function About() {
                   data-cursor={label}
                   className="grid h-10 w-10 place-items-center rounded-lg border border-line text-dim transition-colors hover:border-accent hover:text-accent"
                 >
-                  <Icon size={17} />
+                  <Icon aria-hidden size={17} />
                 </a>
               ))}
             </div>
