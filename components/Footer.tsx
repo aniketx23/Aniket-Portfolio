@@ -46,6 +46,19 @@ export default function Footer() {
                     </a>
                   </li>
                 ))}
+                {/* Kept out of NAV_LINKS on purpose: that array also drives the
+                    header nav, and the resume belongs in the footer and contact
+                    section only. */}
+                <li>
+                  <a
+                    href="/resume.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-dim transition-colors hover:text-paper"
+                  >
+                    Resume
+                  </a>
+                </li>
               </ul>
             </nav>
 

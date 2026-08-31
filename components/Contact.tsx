@@ -237,6 +237,14 @@ export default function Contact() {
                   >
                     {IDENTITY.email}
                   </a>
+                  <a
+                    href="/resume.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-underline mono text-[0.82rem]"
+                  >
+                    Resume
+                  </a>
                 </div>
 
                 {/* Always rendered so assistive tech reliably announces
@@ -299,6 +307,21 @@ export default function Contact() {
                 );
               })}
             </Stagger>
+
+            {/* Availability. Sits in the register in the ledger's own mono
+                voice, deliberately unhighlighted — a stated fact, not a
+                banner. */}
+            <p className="mono mt-4 border-t border-line pt-4 text-[0.78rem] leading-relaxed text-dim">
+              Currently open to full-time AI / forward-deployed engineering roles —{' '}
+              <a
+                href="/resume.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-underline text-paper"
+              >
+                Resume
+              </a>
+            </p>
 
             <p className="mt-5 text-[0.75rem] leading-relaxed text-faint">
               Email is best — I read every message myself.
