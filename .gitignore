@@ -52,3 +52,7 @@ MASTER_PORTFOLIO_AND_SITE_BRIEF.md
 # Cross-project strategy spine — positioning, pricing and transition planning.
 # Same class as HANDOFF.md: internal, and the repo is public.
 CORE_CONTEXT.md
+# Internal build/verify/push contract. Documents the deploy wiring, the env
+# handling and the accepted lint baseline — operational detail, not site
+# source. Stays on disk so agent runs still load it.
+AGENTS.md
