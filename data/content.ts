@@ -29,7 +29,7 @@ export const CANONICAL_NUMBERS = [
   { label: "Procurement committed", value: 30000000, display: "₹3+ crore", asOf: "Jul 2026" },
   { label: "Payments processed", value: 14500000, display: "₹1.45 crore+", asOf: "Jul 2026" },
   { label: "Project sites", value: 85, display: "85+", asOf: "Jun 2026" },
-  { label: "Daily users", value: 70, display: "70+", asOf: "Jul 2026" },
+  { label: "Employees onboarded", value: 76, display: "76", asOf: "Jul 2026" },
   { label: "AI-verified expenses", value: 2000, display: "2,000+", asOf: "Jul 2026" },
 ];
 
@@ -38,7 +38,7 @@ export const PROOF_STRIP = {
     "₹3+ crore procurement committed",
     "₹1.45 crore payments processed",
     "85+ project sites",
-    "70+ daily users",
+    "76 employees onboarded across 13 departments",
     "2,000+ AI-verified expenses",
   ],
   caption: "All figures from live production systems · July 2026",
@@ -148,7 +148,7 @@ export const SECONDARY_WORK = [
 ];
 
 export const ABOUT = {
-  bio: "I'm Aniket Awasthi, a full-stack engineer in Delhi NCR. Over the last ~1.5 years I've built, shipped, and operated the complete internal platform of a mid-sized design & build company — procurement, expenses, approvals, task management — as effectively a one-person product team. The systems move ₹3+ crore of committed spend, serve 70+ daily users across 85+ sites, and run approvals where Indian founders actually live: WhatsApp. Now I build the same class of systems, plus high-conversion websites and e-commerce, for other growing companies.",
+  bio: "I'm Aniket Awasthi, a full-stack engineer in Delhi NCR. Over the last ~1.5 years I've built, shipped, and operated the complete internal platform of a mid-sized design & build company — procurement, expenses, approvals, task management — as effectively a one-person product team. The systems move ₹3+ crore of committed spend, serve 76 employees onboarded across 13 departments and 85+ sites, and run approvals where Indian founders actually live: WhatsApp. Now I build the same class of systems, plus high-conversion websites and e-commerce, for other growing companies.",
   workHistory: "AI & Automation Lead / Full-Stack Engineer, Hagerstone International (P) Ltd., Apr 2025–present · B.Tech CSE, Bennett University, 2025 · Co-founder, YUMMMO (incubated, Bennovate 3.0).",
 };
 

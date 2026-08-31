@@ -39,7 +39,7 @@ const DISCIPLINES: Discipline[] = [
     subtitle: 'End-to-End Web Applications',
     icon: Layers,
     projects: '7',
-    years: '1.5+',
+    years: '1.5',
     desc: 'Complete, transaction-safe web platforms with robust database schemas, secure sessions, and clean state flows — high-performance, modular architectures end to end.',
     stack: [
       { name: 'React', level: 95 },
@@ -85,7 +85,7 @@ const DISCIPLINES: Discipline[] = [
     subtitle: 'Operating Systems for Companies',
     icon: Boxes,
     projects: '3',
-    years: '1.5+',
+    years: '1.5',
     desc: 'The internal platform a company runs on — procurement, expenses, approvals, HR — unified into one auditable brain, live in production.',
     stack: [
       { name: 'System Design', level: 85 },
@@ -108,7 +108,7 @@ const DISCIPLINES: Discipline[] = [
     subtitle: 'High-Conversion Sites',
     icon: Globe,
     projects: '3',
-    years: '1.5+',
+    years: '1.5',
     desc: 'Fast, SEO-ready marketing sites and full e-commerce builds that actually sell — designed, built, deployed, and iterated in sprints.',
     stack: [
       { name: 'Next.js', level: 95 },
@@ -131,7 +131,7 @@ const DISCIPLINES: Discipline[] = [
     subtitle: 'Robust Backend Systems',
     icon: Code2,
     projects: '5',
-    years: '1.5+',
+    years: '1.5',
     desc: 'Reliable REST APIs and third-party integrations — payments, messaging, ERP — with clean contracts, versioning, and resilient error handling.',
     stack: [
       { name: 'Node.js', level: 90 },
@@ -209,7 +209,7 @@ export default function CoreExpertise() {
 
               <div className="mt-auto flex flex-wrap gap-2 pt-4">
                 <span className="chip gap-1.5 py-1 text-[0.68rem]">
-                  <Star size={12} className="text-accent" /> 1.5+ Years
+                  <Star size={12} className="text-accent" /> 1.5 Years
                 </span>
                 <span className="chip gap-1.5 py-1 text-[0.68rem]">
                   <Briefcase size={12} className="text-accent" /> 7+ Projects

@@ -21,7 +21,7 @@ const SERVICES = [
 ];
 
 const STATS = [
-  { v: 1.5, decimals: 1, suffix: '+', label: 'Years exp.' },
+  { v: 1.5, decimals: 1, suffix: '', label: 'Years exp.' },
   { v: 18, decimals: 0, suffix: '+', label: 'Tech stack' },
   { v: 7, decimals: 0, suffix: '+', label: 'Projects' },
 ];
