@@ -72,10 +72,11 @@ export default function Hero() {
     const tCatchUp = setTimeout(() => {
       if (window.__preloaderDone) setRevealed(true);
     }, 0);
-    // Safety net: an unanimated headline is fine, an invisible one is not. It has
-    // to sit past the curtain's worst-case clear time (~2.1s sequence + 0.3s fade
-    // + hydration) or it would pre-empt the signal and reveal under the curtain.
-    const tSafety = setTimeout(() => setRevealed(true), 3200);
+    // Safety net: an unanimated headline is fine, an invisible one is not. The
+    // curtain is hard-capped at 1.2s, so this sits just past that plus a little
+    // hydration slack — late enough not to pre-empt the real signal and reveal
+    // under the curtain, early enough that a missed signal is never visible.
+    const tSafety = setTimeout(() => setRevealed(true), 1700);
     return () => {
       window.removeEventListener('preloader:done', onDone);
       clearTimeout(tCatchUp);

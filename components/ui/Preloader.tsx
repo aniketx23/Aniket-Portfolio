@@ -18,21 +18,22 @@ const BANNER = 'FULL-STACK DEVELOPER · SYSTEMS BUILDER · AI & AUTOMATION · ';
 type Phase = 'load' | 'welcome' | 'expand';
 type Mode = 'pending' | 'play' | 'skip';
 
-const SEEN_KEY = 'preloader:seen';
+const SEEN_KEY = 'preloaderSeen';
 
 /**
- * Phase durations, hoisted so the effect that schedules them and the render
- * that reads `expand` cannot drift apart.
+ * Phase durations. The curtain gates the largest contentful paint — nothing
+ * behind it can count as painted — so the whole thing is budgeted, not
+ * asset-gated: it runs on a fixed timer and is gone within MAX_VISIBLE_MS no
+ * matter what the network is doing.
  *
- * The curtain gates the largest contentful paint — nothing behind it can count
- * as painted — so the full sequence is kept short deliberately. Total:
- * 600+40+260+360+20 = 1280ms (was 2110ms, which measured LCP 4.5s on throttled
- * mobile).
+ * SEQUENCE_MS (770) + EXIT_MS (200) = 970ms, inside the 1200ms cap with room
+ * to spare. The cap timer is belt-and-braces in case a phase timer is delayed
+ * by a busy main thread.
  */
-const TIMING = {
-  normal: { load: 600, welcome: 260, expand: 360, gap: 40, tail: 20 },
-  reduced: { load: 200, welcome: 120, expand: 200, gap: 30, tail: 20 },
-} as const;
+const TIMING = { load: 420, gap: 30, welcome: 150, expand: 170 } as const;
+const SEQUENCE_MS = TIMING.load + TIMING.gap + TIMING.welcome + TIMING.expand;
+const EXIT_MS = 200;
+const MAX_VISIBLE_MS = 1200;
 
 /** Resting size of the centre pill, in px. The expand scales up from this. */
 const PILL_W = 300;
@@ -63,12 +64,12 @@ function announceDone() {
  *   4. at 100% the pill swells smoothly into a full ink screen, which lifts to
  *      reveal the site.
  *
- * Collapses to a fast, motion-free version under prefers-reduced-motion.
+ * Skipped entirely — no flash, no delay — when it has already played this tab
+ * session, or when the visitor prefers reduced motion.
  */
 export default function Preloader() {
   const [show, setShow] = useState(true);
   const [phase, setPhase] = useState<Phase>('load');
-  const [reduced, setReduced] = useState(false);
   const [mode, setMode] = useState<Mode>('pending');
   // Measured via a callback ref rather than an effect: it lands before paint
   // and keeps this file off the `react-hooks/set-state-in-effect` baseline.
@@ -92,7 +93,11 @@ export default function Preloader() {
       } catch {
         /* privacy mode: treat as unseen and just play it */
       }
-      if (seen) {
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Already seen this tab, or motion is unwelcome: no curtain at all. The
+      // hero is released immediately and renders in its settled state.
+      if (seen || prefersReduced) {
         announceDone();
         setMode('skip');
       } else {
@@ -105,47 +110,76 @@ export default function Preloader() {
   useEffect(() => {
     if (mode !== 'play') return;
 
-    const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setReduced(isReduced);
-
+    // Scroll is locked only while the curtain is actually on screen; every
+    // path below releases it.
     document.body.style.overflow = 'hidden';
     window.scrollTo(0, 0);
 
-    const t = TIMING[isReduced ? 'reduced' : 'normal'];
-    const controls = animate(count, 100, { duration: t.load / 1000, ease: 'linear' });
-    const tWelcome = setTimeout(() => setPhase('welcome'), t.load + t.gap);
-    const tExpand = setTimeout(() => setPhase('expand'), t.load + t.gap + t.welcome);
-    const tDone = setTimeout(() => {
-      setShow(false);
-      // Release the hero at the START of the exit fade, not after it. The fade
-      // is 300ms and the hero's own reveal is ~900ms, so they cross-fade — the
-      // curtain is long gone before the headline lands. Waiting for
-      // exit-complete simply stacked 300ms in front of the largest paint.
-      announceDone();
-      // Record it now: if the tab is closed mid-fade the intro still counts as seen.
+    const markSeen = () => {
       try {
         sessionStorage.setItem(SEEN_KEY, '1');
       } catch {
         /* private mode: it simply plays again next load */
       }
-    }, t.load + t.gap + t.welcome + t.expand + t.tail);
+    };
+
+    // Scroll comes back the moment the curtain STARTS leaving, not when the
+    // fade completes. The exiting curtain is non-interactive, so holding the
+    // lock through the fade would keep the page locked ~250ms longer than
+    // anything was on screen.
+    const finish = () => {
+      setShow(false);
+      markSeen();
+      document.body.style.overflow = '';
+    };
+
+    const controls = animate(count, 100, { duration: TIMING.load / 1000, ease: 'linear' });
+    const tWelcome = setTimeout(() => setPhase('welcome'), TIMING.load + TIMING.gap);
+    const tExpand = setTimeout(
+      () => setPhase('expand'),
+      TIMING.load + TIMING.gap + TIMING.welcome,
+    );
+    const tDone = setTimeout(finish, SEQUENCE_MS);
+    // Hard cap, measured from NAVIGATION START, not from when this effect got
+    // to run. `performance.now()` is already relative to navigation start, so
+    // subtracting it charges hydration time to the budget — otherwise a slow
+    // hydration silently pushes the curtain past the cap (measured 1490ms
+    // before this was accounted for).
+    const elapsed = performance.now();
+    const tCap = setTimeout(finish, Math.max(0, MAX_VISIBLE_MS - EXIT_MS - elapsed));
 
     return () => {
       controls.stop();
       clearTimeout(tWelcome);
       clearTimeout(tExpand);
       clearTimeout(tDone);
+      clearTimeout(tCap);
       document.body.style.overflow = '';
     };
   }, [count, mode]);
 
+  // Safety net for the exit: if AnimatePresence never reports completion the
+  // page must not be left scroll-locked with an unrevealed hero. No setState
+  // here, so this stays off the lint baseline.
+  useEffect(() => {
+    if (mode !== 'play' || show) return;
+    const t = setTimeout(() => {
+      document.body.style.overflow = '';
+      announceDone();
+    }, EXIT_MS + 120);
+    return () => clearTimeout(t);
+  }, [show, mode]);
+
+  // The hero reveal is triggered from here — once the curtain has actually
+  // finished leaving — so the reveal is seen rather than playing behind it.
   const onExitComplete = () => {
     document.body.style.overflow = '';
+    announceDone();
   };
 
   const name = IDENTITY.name.split(' ')[0];
   const bars = [22, 40, 15, 32]; // equalizer bar heights
-  const expandMs = TIMING[reduced ? 'reduced' : 'normal'].expand;
+  const expandMs = TIMING.expand;
   // Cover 150% of the viewport from the pill's resting box, using transform
   // only. Animating width/height instead made every frame of the expand a
   // layout shift (measured CLS 0.42-1.22 on mobile).
@@ -183,21 +217,19 @@ export default function Preloader() {
             {bars.map((h, i) => (
               <span key={i} className="w-[3px] rounded-full bg-bg/85" style={{ height: h }} />
             ))}
-            {!reduced && (
-              <motion.span
-                aria-hidden
-                className="absolute bottom-1 left-0 h-2 w-2 rounded-full bg-accent"
-                animate={{ x: [0, 12, 24, 36, 24, 12, 0], y: [0, -14, -4, -20, -4, -14, 0] }}
-                transition={{ duration: 2.2, ease: 'easeInOut', repeat: Infinity }}
-              />
-            )}
+            <motion.span
+              aria-hidden
+              className="absolute bottom-1 left-0 h-2 w-2 rounded-full bg-accent"
+              animate={{ x: [0, 12, 24, 36, 24, 12, 0], y: [0, -14, -4, -20, -4, -14, 0] }}
+              transition={{ duration: 2.2, ease: 'easeInOut', repeat: Infinity }}
+            />
           </div>
 
           {/* Background: scrolling role banner (kept legible, sits well behind) */}
           <div className="pointer-events-none absolute inset-0 flex items-center overflow-hidden">
             <motion.div
               className="flex shrink-0"
-              animate={reduced ? undefined : { x: ['0%', '-50%'] }}
+              animate={{ x: ['0%', '-50%'] }}
               transition={{ duration: 88, ease: 'linear', repeat: Infinity }}
             >
               {[0, 1].map((k) => (

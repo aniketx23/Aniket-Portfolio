@@ -87,9 +87,8 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    // suppressHydrationWarning: the inline script below sets
-    // `data-preloaded` on <html> before React hydrates, so the client tree
-    // legitimately carries an attribute the server HTML did not.
+    // suppressHydrationWarning: browser extensions inject attributes on <html>
+    // before React hydrates, which would otherwise read as a mismatch.
     <html
       lang="en"
       className={`${display.variable} ${sans.variable} ${mono.variable}`}
@@ -100,12 +99,21 @@ export default function RootLayout({
           throw a false-positive hydration mismatch. */}
       <body className="antialiased" suppressHydrationWarning>
         {/* Runs before the curtain is painted. The Preloader markup is server
-            rendered, so without this a returning visitor sees it flash until
-            hydration removes it. CSS keyed off this attribute hides it outright. */}
+            rendered and React cannot skip it until it hydrates, so without this
+            a returning visitor sees the curtain flash for that whole window.
+
+            This appends its own <style> rather than setting an attribute on
+            <html>: React renders <html> itself and reconciles its attributes on
+            hydration, so a data-* flag set here does not reliably survive. A
+            style node React never rendered is left alone.
+
+            Covers both skip paths — already seen this session, or reduced
+            motion — so neither ever sees the curtain flash before hydration.
+            The key MUST match SEEN_KEY in components/ui/Preloader.tsx. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{if(sessionStorage.getItem('preloader:seen')==='1'){document.documentElement.dataset.preloaded='1'}}catch(e){}",
+              "try{var seen=sessionStorage.getItem('preloaderSeen')==='1';var rm=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);if(seen||rm){var s=document.createElement('style');s.setAttribute('data-preloader-skip','');s.textContent='[data-preloader]{display:none!important}';document.head.appendChild(s)}}catch(e){}",
           }}
         />
         {/* Keyboard users land here first; visible only when focused. */}

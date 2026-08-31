@@ -105,9 +105,11 @@ export default function Navigation() {
           </span>
         </a>
 
-        {/* Desktop pill nav. Truly centred only from lg up; between md and lg it
-            sits in the flex flow so it can never paint over the wordmark. */}
-        <nav className="hidden md:block lg:absolute lg:left-1/2 lg:-translate-x-1/2">
+        {/* Switches at `lg`, not `md`: the pill is only absolutely centred from
+            `lg` up, so between 768px and 1023px it sat in the flex flow and
+            collided with the wordmark, truncating it to "Anike". Below `lg`
+            the hamburger owns navigation and the wordmark has the row. */}
+        <nav className="hidden lg:block lg:absolute lg:left-1/2 lg:-translate-x-1/2">
           <ul className="flex items-center gap-0.5 rounded-full border border-line bg-[color-mix(in_oklab,var(--surface)_75%,transparent)] p-1 backdrop-blur-md lg:gap-1 lg:p-1.5">
             {NAV.map((item) =>
               item.children ? (
@@ -179,7 +181,7 @@ export default function Navigation() {
         {/* Mobile toggle */}
         <button
           onClick={() => setMenuOpen((v) => !v)}
-          className="grid h-10 w-10 place-items-center rounded-xl text-paper md:hidden"
+          className="grid h-10 w-10 place-items-center rounded-xl text-paper lg:hidden"
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={menuOpen}
         >
@@ -187,7 +189,7 @@ export default function Navigation() {
         </button>
 
         {/* Desktop balancer so the centered pill stays visually centered */}
-        <span className="hidden w-[30px] md:block" aria-hidden />
+        <span className="hidden w-[30px] lg:block" aria-hidden />
       </div>
 
       {/* Mobile sheet */}
@@ -198,7 +200,7 @@ export default function Navigation() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.3, ease: EASE }}
-            className="container md:hidden"
+            className="container lg:hidden"
           >
             <ul className="mt-1 flex flex-col gap-1 rounded-2xl border border-line bg-[color-mix(in_oklab,var(--surface)_94%,transparent)] p-2 backdrop-blur-md">
               {NAV.flatMap((item) =>
