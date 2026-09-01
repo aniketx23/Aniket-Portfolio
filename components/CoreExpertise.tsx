@@ -76,7 +76,7 @@ const DISCIPLINES: Discipline[] = [
       'LLM pipelines (93%+ extraction accuracy)',
       'AI-verified expense & approval automation',
       'WhatsApp-native workflow bots',
-      '5+ live n8n automations',
+      '76,000+ n8n executions',
     ],
   },
   {

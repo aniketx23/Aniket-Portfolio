@@ -1,5 +1,5 @@
 // PART A — CANONICAL CONTENT from brief
-// All verified metrics as of July 2026
+// All verified metrics as of August 2026
 
 export const IDENTITY = {
   name: "Aniket Awasthi",
@@ -26,22 +26,22 @@ export const POSITIONING = {
 };
 
 export const CANONICAL_NUMBERS = [
-  { label: "Procurement committed", value: 30000000, display: "₹3+ crore", asOf: "Jul 2026" },
-  { label: "Payments processed", value: 14500000, display: "₹1.45 crore+", asOf: "Jul 2026" },
+  { label: "Purchase orders raised", value: 30000000, display: "₹3+ crore", asOf: "Aug 2026" },
+  { label: "Paid to vendors", value: 23000000, display: "₹2.3 crore+", asOf: "Aug 2026" },
   { label: "Project sites", value: 85, display: "85+", asOf: "Jun 2026" },
   { label: "Employees onboarded", value: 76, display: "76", asOf: "Jul 2026" },
-  { label: "AI-verified expenses", value: 2000, display: "2,000+", asOf: "Jul 2026" },
+  { label: "AI-verified expenses", value: 2200, display: "2,200+", asOf: "Aug 2026" },
 ];
 
 export const PROOF_STRIP = {
   numbers: [
-    "₹3+ crore procurement committed",
-    "₹1.45 crore payments processed",
+    "₹3+ crore of purchase orders raised",
+    "₹2.3 crore+ paid to vendors",
     "85+ project sites",
     "76 employees onboarded across 13 departments",
-    "2,000+ AI-verified expenses",
+    "2,200+ AI-verified expenses",
   ],
-  caption: "All figures from live production systems · July 2026",
+  caption: "All figures from live production systems · August 2026",
 };
 
 export const CASE_STUDIES = [
@@ -52,7 +52,7 @@ export const CASE_STUDIES = [
     hook: "How a mid-sized company moved ₹3+ crore of procurement from WhatsApp chaos to a founder-controlled, AI-assisted system — built and shipped by one engineer.",
     numbers: [
       { label: "Committed PO value", value: "₹3+ crore" },
-      { label: "Vendor payments", value: "₹1.45 crore+" },
+      { label: "Vendor payments", value: "₹2.3 crore+" },
       { label: "Suppliers in master", value: "760+" },
     ],
     revision: "REV. LIVE · JUL 2026",
@@ -125,7 +125,7 @@ export const HOW_I_WORK = [
 export const SECONDARY_WORK = [
   {
     title: "Corporate website rebuild",
-    description: "WordPress to React migration: 75% faster load time (4.2s → 1.1s), 700+ monthly users, 34 qualified leads.",
+    description: "WordPress to React migration, server-rendered. 102 inbound leads captured through the site since November 2025.",
     tech: "React · Tailwind · SEO",
     note: "Design & build firm (anonymized client)",
   },
@@ -137,19 +137,19 @@ export const SECONDARY_WORK = [
   },
   {
     title: "AI Invoice Extraction",
-    description: "Production LLM pipeline: 93%+ accuracy across 850+ invoices with automated ERP entry.",
+    description: "Every LLM output confidence-scored and human-verified before it touches a financial record, with thresholds and tolerances as deployment variables.",
     tech: "LLM API · Node.js · Integration",
   },
   {
     title: "Automation Suite",
-    description: "5+ live n8n workflows: daily reports, lead pipelines, resume screening (60/run), WhatsApp summaries.",
+    description: "n8n in queue mode — dedicated worker, Redis, Postgres — running daily reports, lead pipelines, resume screening and WhatsApp summaries.",
     tech: "n8n · WhatsApp API · Webhooks",
   },
 ];
 
 export const ABOUT = {
-  bio: "I'm Aniket Awasthi, a full-stack engineer in Delhi NCR. Over the last ~1.5 years I've built, shipped, and operated the complete internal platform of a mid-sized design & build company — procurement, expenses, approvals, task management — as effectively a one-person product team. The systems move ₹3+ crore of committed spend, serve 76 employees onboarded across 13 departments and 85+ sites, and run approvals where Indian founders actually live: WhatsApp. Now I build the same class of systems, plus high-conversion websites and e-commerce, for other growing companies.",
-  workHistory: "AI & Automation Lead / Full-Stack Engineer, Hagerstone International (P) Ltd., Apr 2025–present · B.Tech CSE, Bennett University, 2025 · Co-founder, YUMMMO (incubated, Bennovate 3.0).",
+  bio: "I'm Aniket Awasthi, a full-stack engineer in Delhi NCR. Over the last ~1.5 years I've built, shipped, and operated the complete internal platform of a mid-sized design & build company — procurement, expenses, approvals, task management — as effectively a one-person product team. The systems carry ₹3+ crore of purchase orders raised, serve 76 employees onboarded across 13 departments and 85+ sites, and run approvals where Indian founders actually live: WhatsApp. Now I build the same class of systems, plus high-conversion websites and e-commerce, for other growing companies.",
+  workHistory: "AI & Automation Engineer, Hagerstone International (P) Ltd., Apr 2025–present · B.Tech CSE, Bennett University, 2025 · Co-founder, YUMMMO (incubated, Bennovate 3.0).",
 };
 
 export const FINAL_CTA = {
@@ -275,23 +275,23 @@ export const PROJECTS: Project[] = [
     blurb:
       "Moved a mid-sized design & build firm's procurement from WhatsApp chaos to a founder-controlled, AI-assisted system \u2014 built and shipped solo.",
     tags: ["Next.js", "PostgreSQL", "LLM", "WhatsApp API"],
-    metric: "\u20B93+ crore committed",
+    metric: "\u20B93+ crore raised",
   },
   {
     id: "SYS-02",
     title: "Expense & Cash-Advance Automation",
     category: "Systems",
     blurb:
-      "AI-verified expense and cash-advance platform across 85+ project sites, with up to 11 approval stages signed off from WhatsApp.",
+      "AI-verified expense and cash-advance platform across 85+ project sites \u2014 12 approval stages across 3 routes, with a founder gate on WhatsApp.",
     tags: ["Next.js", "Node.js", "LLM", "PostgreSQL"],
-    metric: "2,000+ expenses verified",
+    metric: "2,200+ expenses verified",
   },
   {
     id: "SYS-03",
     title: "Unified Operations Platform",
     category: "Systems",
     blurb:
-      "Consolidated procurement, finance and HR from three apps into one company brain \u2014 141 tables, WhatsApp-to-task AI, and a plain-language founder cockpit.",
+      "Consolidated procurement, finance and HR from three apps into one company brain \u2014 ~245 tables across 8 schemas, WhatsApp-to-task AI, and a plain-language founder cockpit.",
     tags: ["Next.js", "PostgreSQL", "LLM", "Automation"],
     metric: "3 systems \u2192 1",
   },
@@ -300,9 +300,9 @@ export const PROJECTS: Project[] = [
     title: "Corporate Website Rebuild",
     category: "Web",
     blurb:
-      "WordPress \u2192 React migration: 75% faster load (4.2s \u2192 1.1s), 700+ monthly users and 34 qualified leads.",
+      "WordPress \u2192 React migration, server-rendered. 102 inbound leads captured through the site since November 2025.",
     tags: ["React", "Tailwind", "SEO"],
-    metric: "4.2s \u2192 1.1s load",
+    metric: "102 leads captured",
   },
   {
     id: "WEB-02",
@@ -315,21 +315,21 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "AI-01",
-    title: "AI Invoice Extraction",
+    title: "Auditable AI Pipelines",
     category: "AI",
     blurb:
-      "Production LLM pipeline extracting structured data from invoices at 93%+ accuracy across 850+ documents, with automated ERP entry.",
-    tags: ["LLM API", "Node.js", "Integration"],
-    metric: "93%+ accuracy",
+      "Every LLM output confidence-scored and human-verified before it touches a financial record. Confidence thresholds and amount/date tolerances are deployment variables, not hardcoded. Two eval harnesses run in production across two LLM providers \u2014 10,000+ verification events logged.",
+    tags: ["LLM", "Evals", "Node.js"],
+    metric: "2 eval harnesses in production",
   },
   {
     id: "AI-02",
     title: "Automation Suite",
     category: "AI",
     blurb:
-      "5+ live n8n workflows: daily reports, lead pipelines, resume screening (60/run) and WhatsApp summaries.",
+      "n8n in queue mode \u2014 dedicated worker, Redis, Postgres \u2014 running daily reports, lead pipelines, resume screening and WhatsApp summaries. 76,000+ workflow executions.",
     tags: ["n8n", "WhatsApp API", "Webhooks"],
-    metric: "5+ live workflows",
+    metric: "76,000+ executions",
   },
 ];
 
@@ -359,8 +359,8 @@ export const JOURNEY: JourneyEntry[] = [
   },
   {
     year: "2025",
-    title: "B.Tech CSE + AI & Automation Lead",
-    body: "Graduated B.Tech Computer Science from Bennett University and joined Hagerstone International as AI & Automation Lead / Full-Stack Engineer.",
+    title: "B.Tech CSE + first engineering role",
+    body: "Graduated B.Tech Computer Science from Bennett University and joined Hagerstone International as AI & Automation Intern \u2014 converted to AI & Automation Engineer in January 2026.",
   },
   {
     year: "2026",

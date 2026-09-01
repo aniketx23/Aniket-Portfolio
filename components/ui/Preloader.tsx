@@ -33,6 +33,12 @@ const SEEN_KEY = 'preloaderSeen';
 const TIMING = { load: 420, gap: 30, welcome: 150, expand: 170 } as const;
 const SEQUENCE_MS = TIMING.load + TIMING.gap + TIMING.welcome + TIMING.expand;
 const EXIT_MS = 200;
+/**
+ * What the exit actually costs end to end: the fade plus AnimatePresence's own
+ * completion overhead. Measured at ~330ms, not assumed — budgeting only the
+ * fade left the node in the DOM until ~1330ms, past the cap.
+ */
+const TEARDOWN_MS = 330;
 const MAX_VISIBLE_MS = 1200;
 
 /** Resting size of the centre pill, in px. The expand scales up from this. */
@@ -146,7 +152,7 @@ export default function Preloader() {
     // hydration silently pushes the curtain past the cap (measured 1490ms
     // before this was accounted for).
     const elapsed = performance.now();
-    const tCap = setTimeout(finish, Math.max(0, MAX_VISIBLE_MS - EXIT_MS - elapsed));
+    const tCap = setTimeout(finish, Math.max(0, MAX_VISIBLE_MS - TEARDOWN_MS - elapsed));
 
     return () => {
       controls.stop();
