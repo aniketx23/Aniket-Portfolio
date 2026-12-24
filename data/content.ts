@@ -14,15 +14,17 @@ export const IDENTITY = {
 export const POSITIONING = {
   hero: {
     h1: "I build operating systems for real businesses.",
-    sub: "Custom procurement, expense, and workflow systems — AI-assisted, WhatsApp-native, live in production with ₹3+ crore moving through them. And websites that actually convert.",
+    sub: "Reliable AI products around messy operational workflows — with evidence, evaluation, and human control.",
     // Rendered under the h1. Shorter and plainer than `sub` above, which is the
     // long-form positioning paragraph kept for other surfaces.
     subheadline:
-      "I turn WhatsApp and Excel into software — procurement, expense, and approval systems, live in production.",
+      "I build reliable AI products around messy operational workflows — with evidence, evaluation, and human control.",
+    availability: "Open to full-time AI / Forward-Deployed Engineering roles.",
     // The role term, demoted out of the h1 but kept on the page for scanning/SEO.
-    role: "Full-Stack Software Engineer",
+    role: "AI / Forward-Deployed Engineer",
   },
-  oneLiner: "Full-stack engineer who builds the operating systems of real businesses — AI-assisted procurement, expense, and workflow platforms moving crores in live production.",
+  oneLiner:
+    "AI engineer who builds reliable products around messy operational workflows, with evidence, evaluation, and human control.",
 };
 
 export const CANONICAL_NUMBERS = [
@@ -65,7 +67,7 @@ export const CASE_STUDIES = [
     hook: "An AI-verified expense and cash-advance platform for 85+ project sites — where an engineer can't file an expense without an approved advance, and the founder signs off on every payout from WhatsApp.",
     numbers: [
       { label: "Project sites", value: "85+" },
-      { label: "AI-verified expenses", value: "2,000+" },
+      { label: "AI-verified expenses", value: "2,200+" },
       { label: "Approval stages", value: "Up to 11" },
     ],
     revision: "REV. LIVE · JUL 2026",
@@ -148,23 +150,25 @@ export const SECONDARY_WORK = [
 ];
 
 export const ABOUT = {
-  bio: "I'm Aniket Awasthi, a full-stack engineer in Delhi NCR. Over the last ~1.5 years I've built, shipped, and operated the complete internal platform of a mid-sized design & build company — procurement, expenses, approvals, task management — as effectively a one-person product team. The systems carry ₹3+ crore of purchase orders raised, serve 76 employees onboarded across 13 departments and 85+ sites, and run approvals where Indian founders actually live: WhatsApp. Now I build the same class of systems, plus high-conversion websites and e-commerce, for other growing companies.",
-  workHistory: "AI & Automation Engineer, Hagerstone International (P) Ltd., Apr 2025–present · B.Tech CSE, Bennett University, 2025 · Co-founder, YUMMMO (incubated, Bennovate 3.0).",
+  bio: "I'm Aniket Awasthi, an AI engineer in Delhi NCR. I build reliable products around messy operational workflows — procurement, expenses, approvals, hiring assessment, and evaluation — with evidence and human control. At Hagerstone I designed and operated a production platform carrying ₹3+ crore of purchase orders, 76 employees onboarded across 13 departments, and 2,200+ AI-verified expenses. I then worked on an LLM hiring-assessment platform at DigeeSell Media Solutions / Vibbber.",
+  workHistory: "AI & Automation Engineer, Hagerstone International (P) Ltd., Apr 2025–Sep 2026 · AI Engineer, DigeeSell Media Solutions / Vibbber, Oct–Dec 2026 · B.Tech CSE, Bennett University, 2025 · Co-founder, YUMMMO (incubated, Bennovate 3.0).",
 };
 
 export const FINAL_CTA = {
-  headline: "Your operations are already running — just on WhatsApp and Excel.",
-  subheadline: "Let's turn them into software.",
+  headline: "Currently open to full-time AI / Forward-Deployed Engineering roles.",
+  subheadline: "I build reliable AI products around real operational constraints.",
 };
 
 export const COPY_BANK = {
   sectionHeaders: {
-    casestudies: "Three systems. One engineer. Real money.",
-    services: "Two ways we can work",
+    casestudies: "Systems, proposals, and AI — built with evidence.",
+    services: "Client work, when useful",
     process: "How a project runs",
   },
   buttons: {
-    primary: "Start a project",
+    heroResume: "View resume",
+    heroWork: "See selected work",
+    contactSubmit: "Send message",
     whatsapp: "WhatsApp me",
     caseStudy: "Read the case study",
     bookCall: "Book a call",
@@ -199,7 +203,7 @@ export const QUICK_STATS = [
   { value: 3, suffix: "cr+", prefix: "\u20B9", label: "Procurement moved" },
   { value: 85, suffix: "+", label: "Project sites" },
   { value: 70, suffix: "+", label: "Daily users" },
-  { value: 2000, suffix: "+", label: "AI-verified expenses" },
+  { value: 2200, suffix: "+", label: "AI-verified expenses" },
 ];
 
 export type SkillGroup = {
@@ -257,10 +261,13 @@ export const TECH_STACK = [
 
 export type ProjectCategory = "Systems" | "Web" | "AI";
 
+export type ProjectStatus = "production" | "private" | "build-approach";
+
 export type Project = {
   id: string;
   title: string;
   category: ProjectCategory;
+  status: ProjectStatus;
   blurb: string;
   tags: string[];
   metric?: string;
@@ -272,6 +279,7 @@ export const PROJECTS: Project[] = [
     id: "SYS-01",
     title: "Procurement Operating System",
     category: "Systems",
+    status: "production",
     blurb:
       "Moved a mid-sized design & build firm's procurement from WhatsApp chaos to a founder-controlled, AI-assisted system \u2014 built and shipped solo.",
     tags: ["Next.js", "PostgreSQL", "LLM", "WhatsApp API"],
@@ -281,6 +289,7 @@ export const PROJECTS: Project[] = [
     id: "SYS-02",
     title: "Expense & Cash-Advance Automation",
     category: "Systems",
+    status: "production",
     blurb:
       "AI-verified expense and cash-advance platform across 85+ project sites \u2014 12 approval stages across 3 routes, with a founder gate on WhatsApp.",
     tags: ["Next.js", "Node.js", "LLM", "PostgreSQL"],
@@ -290,6 +299,7 @@ export const PROJECTS: Project[] = [
     id: "SYS-03",
     title: "Unified Operations Platform",
     category: "Systems",
+    status: "production",
     blurb:
       "Consolidated procurement, finance and HR from three apps into one company brain \u2014 ~245 tables across 8 schemas, WhatsApp-to-task AI, and a plain-language founder cockpit.",
     tags: ["Next.js", "PostgreSQL", "LLM", "Automation"],
@@ -299,6 +309,7 @@ export const PROJECTS: Project[] = [
     id: "WEB-01",
     title: "Corporate Website Rebuild",
     category: "Web",
+    status: "production",
     blurb:
       "WordPress \u2192 React migration, server-rendered. 102 inbound leads captured through the site since November 2025.",
     tags: ["React", "Tailwind", "SEO"],
@@ -308,6 +319,7 @@ export const PROJECTS: Project[] = [
     id: "WEB-02",
     title: "3TATTAVA E-commerce",
     category: "Web",
+    status: "production",
     blurb:
       "Full e-commerce for a Performance Ayurveda brand: product pages, checkout, knowledge center and lab verification.",
     tags: ["Next.js", "E-commerce", "CMS"],
@@ -317,6 +329,7 @@ export const PROJECTS: Project[] = [
     id: "AI-01",
     title: "Auditable AI Pipelines",
     category: "AI",
+    status: "production",
     blurb:
       "Every LLM output confidence-scored and human-verified before it touches a financial record. Confidence thresholds and amount/date tolerances are deployment variables, not hardcoded. Two eval harnesses run in production across two LLM providers \u2014 10,000+ verification events logged.",
     tags: ["LLM", "Evals", "Node.js"],
@@ -326,10 +339,31 @@ export const PROJECTS: Project[] = [
     id: "AI-02",
     title: "Automation Suite",
     category: "AI",
+    status: "production",
     blurb:
       "n8n in queue mode \u2014 dedicated worker, Redis, Postgres \u2014 running daily reports, lead pipelines, resume screening and WhatsApp summaries. 76,000+ workflow executions.",
     tags: ["n8n", "WhatsApp API", "Webhooks"],
     metric: "76,000+ executions",
+  },
+
+  {
+    id: "AI-03",
+    title: "Hiring Assessment Platform",
+    category: "AI",
+    status: "private",
+    blurb:
+      "Private LLM hiring-assessment platform built with Node/Express and MongoDB, integrating Claude, OpenAI, and DeepSeek with evaluation experiments and multi-tenant isolation.",
+    tags: ["Node.js", "MongoDB", "LLM", "Evals"],
+  },
+  {
+    id: "AI-04",
+    title: "Sam V1 — Project Intelligence",
+    category: "AI",
+    status: "build-approach",
+    blurb:
+      "A proposed cited project-memory layer for source-grounded answers and controlled weekly status drafts. This is a build approach, not shipped client software.",
+    tags: ["LLM", "Retrieval", "Evaluation", "Microsoft 365"],
+    link: "https://unboxx-sam-deck.vercel.app",
   },
 ];
 
@@ -360,17 +394,22 @@ export const JOURNEY: JourneyEntry[] = [
   {
     year: "2025",
     title: "B.Tech CSE + first engineering role",
-    body: "Graduated B.Tech Computer Science from Bennett University and joined Hagerstone International as AI & Automation Intern \u2014 converted to AI & Automation Engineer in January 2026.",
+    body: "Graduated B.Tech Computer Science from Bennett University and joined Hagerstone International as an AI & Automation Engineer in April 2025.",
   },
   {
-    year: "2026",
-    title: "Shipped \u20B93cr+ production systems",
-    body: "Built and operated a company's full internal platform solo \u2014 procurement, expenses, approvals \u2014 moving \u20B93+ crore across 85+ sites.",
+    year: "Apr–Sep 2026",
+    title: "Hagerstone production systems",
+    body: "Designed, built and operated procurement, expense, approval and workflow systems as a one-person product team, with ₹3+ crore of purchase orders raised and 2,200+ AI-verified expenses.",
+  },
+  {
+    year: "Oct–Dec 2026",
+    title: "AI Engineer at DigeeSell / Vibbber",
+    body: "Owned an LLM hiring-assessment platform with multi-tenant isolation, provider comparisons, evaluation experiments, and production-minded review flows.",
   },
   {
     year: "Now",
-    title: "Systems for growing companies",
-    body: "Building the same class of business systems, plus high-conversion websites and e-commerce, for other growing companies.",
+    title: "Open to full-time AI / FDE roles",
+    body: "Looking for a team where reliable AI products, operational systems, and evidence-driven engineering matter.",
   },
 ];
 

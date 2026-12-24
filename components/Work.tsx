@@ -13,6 +13,13 @@ import TechLogo from '@/components/ui/TechLogo';
 
 type Filter = (typeof PROJECT_FILTERS)[number];
 
+/** How the card's production status reads in the register header and links. */
+const STATUS_LABEL: Record<Project['status'], string> = {
+  production: 'LIVE · PRODUCTION',
+  private: 'PRIVATE WORK',
+  'build-approach': 'BUILD APPROACH',
+};
+
 /**
  * The grid is authored rather than using <Stagger> because it also needs an
  * `exit` state: on a filter change the whole keyed list is swapped inside
@@ -59,12 +66,25 @@ function ProjectCard({ project }: { project: Project }) {
           {/* Everything above the sweep: the Sheen span is positioned, so the
               content needs its own stacking context to stay legible. */}
           <div className="relative flex flex-1 flex-col">
-            {/* Top row: the record's index on the left, its category on the right. */}
-            <header className="flex items-center justify-between gap-4">
+            {/* Top row: the record's index on the left, category + status on the right. */}
+            <header className="flex flex-wrap items-center justify-between gap-3">
               <span className="index transition-colors duration-500 group-hover:text-accent">
                 {project.id}
               </span>
-              <span className="chip">{project.category}</span>
+              <div className="flex flex-wrap justify-end gap-2">
+                <span className="chip">{project.category}</span>
+                <span
+                  className={`chip ${
+                    project.status === 'build-approach'
+                      ? 'border-accent/60 text-accent'
+                      : project.status === 'private'
+                        ? 'border-line text-dim'
+                        : ''
+                  }`}
+                >
+                  {STATUS_LABEL[project.status]}
+                </span>
+              </div>
             </header>
 
             <MaskText as="h3" className="h3 mt-6" text={project.title} stagger={0.045} />
@@ -90,9 +110,9 @@ function ProjectCard({ project }: { project: Project }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="link-underline mono mt-6 inline-flex items-center gap-1.5 text-[0.82rem]"
-                  aria-label={`Visit ${project.title} — opens in a new tab`}
+                  aria-label={`Open ${project.title} — ${STATUS_LABEL[project.status].toLowerCase()} — opens in a new tab`}
                 >
-                  Visit
+                  {project.status === 'build-approach' ? 'Open build approach' : 'Visit'}
                   <ArrowUpRight
                     className="h-4 w-4 transition-transform duration-500 ease-out motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
                     aria-hidden
@@ -174,7 +194,7 @@ export default function Work() {
         <SectionHeader
           index="03"
           label="SELECTED WORK"
-          title="Systems, sites, and AI — shipped to production."
+          title="Systems, proposals, and AI — built with evidence."
         />
 
         <Reveal className="mt-10">

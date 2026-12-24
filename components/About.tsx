@@ -21,7 +21,7 @@ const SERVICES = [
 ];
 
 const STATS = [
-  { v: 1.5, decimals: 1, suffix: '', label: 'Years exp.' },
+  { v: 1.8, decimals: 1, suffix: '', label: 'Years exp.' },
   { v: 18, decimals: 0, suffix: '+', label: 'Tech stack' },
   { v: 7, decimals: 0, suffix: '+', label: 'Projects' },
 ];
@@ -64,13 +64,13 @@ export default function About() {
               />
             </div>
             <div className="flex min-w-0 flex-col">
-              <Eyebrow>A Full-Stack Engineer</Eyebrow>
+              <Eyebrow>AI / Forward-Deployed Engineer</Eyebrow>
               <h2 className="display mt-1 text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.02] text-paper">
                 Aniket Awasthi<span className="text-accent">.</span>
               </h2>
               <p className="mt-2 text-[0.9rem] leading-relaxed text-dim">
-                I build and operate the internal systems businesses run on — AI-assisted,
-                WhatsApp-native, in production.
+                I build reliable AI products around messy operational workflows — with evidence,
+                evaluation, and human control.
               </p>
               <div className="mt-auto flex items-center gap-3 pt-4 text-faint">
                 <span className="mono text-[0.66rem] uppercase tracking-[0.16em]">{IDENTITY.location}</span>
@@ -138,7 +138,7 @@ export default function About() {
           {/* 5 — Specialization */}
           <motion.div variants={fadeUp} className="card flex flex-col gap-3 p-5">
             <div>
-              <Eyebrow>Specialization</Eyebrow>
+              <Eyebrow>Client work</Eyebrow>
               <p className="display text-[1.2rem] leading-tight text-paper">Services</p>
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -150,7 +150,7 @@ export default function About() {
               ))}
             </div>
             <a href="#services" data-cursor="Services" className="link-underline mono mt-auto w-fit text-[0.66rem] uppercase tracking-[0.16em] text-dim">
-              What I offer →
+              Client services →
             </a>
           </motion.div>
 
@@ -205,11 +205,18 @@ export default function About() {
                 Let&apos;s <span className="serif-italic">work</span> together.
               </h3>
               <p className="mt-1.5 text-[0.9rem] text-dim">
-                Operations on WhatsApp &amp; Excel? Let&apos;s turn them into software.
+                Currently open to full-time AI / Forward-Deployed Engineering roles.
               </p>
             </div>
-            <a href="#contact" data-cursor="Let's talk" className="btn btn-primary w-fit">
-              Start a project
+            <a
+              href="/resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor="Resume"
+              aria-label="View resume — opens in a new tab"
+              className="btn btn-primary w-fit"
+            >
+              View resume
               <ArrowUpRight size={16} />
             </a>
           </motion.div>

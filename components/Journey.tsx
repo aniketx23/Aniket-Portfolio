@@ -62,9 +62,9 @@ export default function Journey() {
                 {/* Year — the ledger key */}
                 <div className="flex items-center gap-2.5 transition-transform duration-500 ease-out group-hover:translate-x-1 sm:block">
                   <span
-                    className={`tabular block text-[1.5rem] leading-none transition-colors duration-300 ${
-                      isNow ? 'text-accent' : 'text-paper group-hover:text-accent'
-                    }`}
+                    className={`tabular block leading-none transition-colors duration-300 ${
+                      entry.year.length > 4 ? 'text-[0.92rem] sm:text-[1.05rem]' : 'text-[1.5rem]'
+                    } ${isNow ? 'text-accent' : 'text-paper group-hover:text-accent'}`}
                   >
                     {entry.year}
                   </span>
