@@ -35,7 +35,7 @@ const mono = IBM_Plex_Mono({
   display: 'swap',
 });
 
-const TITLE = `${IDENTITY.name} | Full-Stack Engineer & Systems Builder`;
+const TITLE = `${IDENTITY.name} | AI / Forward-Deployed Engineer`;
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://aniket-portfolio-murex.vercel.app'),
