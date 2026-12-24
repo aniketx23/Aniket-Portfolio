@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Reveal, Stagger, RevealItem } from '@/components/ui/Reveal';
 import { MaskText, Sheen, Magnetic } from '@/components/ui/Motion';
-import { FINAL_CTA, IDENTITY, COPY_BANK } from '@/data/content';
+import { FINAL_CTA, IDENTITY, COPY_BANK, POSITIONING } from '@/data/content';
 
 const githubHandle = IDENTITY.github.replace(/\/+$/, '').split('/').pop() ?? 'GitHub';
 
@@ -16,7 +16,7 @@ const githubHandle = IDENTITY.github.replace(/\/+$/, '').split('/').pop() ?? 'Gi
  */
 const WHATSAPP_HREF = IDENTITY.whatsapp
   ? `https://wa.me/${IDENTITY.whatsapp}?text=${encodeURIComponent(
-      'Hi Aniket, I saw your portfolio and would like to talk about a project.',
+      'Hi Aniket, I saw your portfolio and would like to discuss an AI / Forward-Deployed Engineering role.',
     )}`
   : null;
 
@@ -213,7 +213,7 @@ export default function Contact() {
                       disabled={sending}
                     >
                       <Sheen />
-                      {sending ? 'Sending…' : COPY_BANK.buttons.primary}
+                      {sending ? 'Sending…' : COPY_BANK.buttons.contactSubmit}
                       {!sending && <ArrowUpRight size={16} strokeWidth={2.2} />}
                     </button>
                   </Magnetic>
@@ -312,7 +312,7 @@ export default function Contact() {
                 voice, deliberately unhighlighted — a stated fact, not a
                 banner. */}
             <p className="mono mt-4 border-t border-line pt-4 text-[0.78rem] leading-relaxed text-dim">
-              Currently open to full-time AI / forward-deployed engineering roles —{' '}
+              {POSITIONING.hero.availability}{' '}
               <a
                 href="/resume.pdf"
                 target="_blank"

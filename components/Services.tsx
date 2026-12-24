@@ -27,7 +27,7 @@ export default function Services() {
   return (
     <section id="services" className="section">
       <div className="container">
-        <SectionHeader index="04" label="SERVICES" title="Two ways we can work." />
+        <SectionHeader index="04" label="CLIENT SERVICES" title="Client work, when useful." />
 
         <Stagger
           className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 md:grid-rows-[1fr_auto] md:gap-y-10"

@@ -149,7 +149,7 @@ export default function Hero() {
       {/* Right edge — vertical availability */}
       <div className="absolute right-3 top-1/2 hidden -translate-y-1/2 [writing-mode:vertical-rl] lg:block">
         <span className="mono text-[0.66rem] uppercase tracking-[0.32em] text-faint">
-          Available for projects
+          Open to roles
         </span>
       </div>
 
@@ -247,24 +247,42 @@ export default function Hero() {
         {POSITIONING.hero.subheadline}
       </motion.p>
 
-      {/* Center CTA */}
+      {/* Availability — the hiring signal, stated once in the first viewport */}
+      <motion.p
+        variants={fade}
+        initial="hidden"
+        animate={state}
+        custom={0.74}
+        className="relative z-10 mt-4 max-w-[36rem] text-center mono text-[0.68rem] uppercase leading-relaxed tracking-[0.16em] text-accent"
+      >
+        {POSITIONING.hero.availability}
+      </motion.p>
+
+      {/* Center CTA — resume first, selected work second */}
       <motion.div
         variants={fade}
         initial="hidden"
         animate={state}
-        custom={0.75}
-        className="relative z-20 mt-9"
+        custom={0.82}
+        className="relative z-20 mt-9 flex flex-wrap items-center justify-center gap-3"
       >
         <a
-          href="#contact"
-          data-cursor="Let's talk"
+          href="/resume.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cursor="Resume"
+          aria-label="View resume — opens in a new tab"
           className="btn group relative overflow-hidden border border-[color-mix(in_oklab,var(--accent)_55%,var(--line))] px-7 py-3.5 text-paper"
           style={{ boxShadow: '0 0 40px -12px color-mix(in oklab, var(--accent) 60%, transparent)' }}
         >
           <span className="relative z-10 flex items-center gap-2">
-            {COPY_BANK?.buttons?.primary ?? 'Start a project'}
+            {COPY_BANK.buttons.heroResume}
             <ArrowRight size={17} className="transition-transform duration-300 group-hover:translate-x-1" />
           </span>
+        </a>
+        <a href="#work" data-cursor="Selected work" className="btn btn-ghost">
+          {COPY_BANK.buttons.heroWork}
+          <ArrowRight size={17} />
         </a>
       </motion.div>
 
